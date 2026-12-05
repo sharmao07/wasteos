@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WasteOS
 
-## Getting Started
+**Software-only AI waste intelligence, circular recovery, and facility waste operations platform.**
 
-First, run the development server:
+WasteOS connects material identification, deterministic local disposal rules, circular reuse/repair/e-waste recovery (`ReLoop`), and building-level operations on one shared item lifecycle ledger:
+
+`scanned -> listed -> claimed -> collected -> recovered`
+
+Only an append-only verified recovery event (`status_events.to_status = 'recovered'`) counts toward verified recovery metrics.
+
+---
+
+## Current Status (Phase 0 and Phase 1)
+
+Phase 0 (Project Foundation) and Phase 1 (Database & Authentication) are implemented:
+
+- **Application Shell & Design System:** Next.js App Router, React, TypeScript, Tailwind CSS, and `shadcn/ui` (`base-nova`) with warm neutral surfaces (`#F7F6F2`), deep forest-green brand accents (`#14532D`), clean white cards (`#FFFFFF`), desktop sidebar, mobile drawer, organization switcher, loading boundary, and error boundary.
+- **Database Schema & RLS:** Exact 8-table PostgreSQL schema in [`supabase/migrations/202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql) with domain enums, lifecycle transition triggers, immutable append-only `status_events`, role self-escalation prevention, and Row Level Security (`RLS`) on every public table.
+- **Seed & Verification Scripts:** [`supabase/seed.sql`](./supabase/seed.sql) (demo organizations, locations, and disposal rules) and [`supabase/tests/rls_isolation_check.sql`](./supabase/tests/rls_isolation_check.sql) (Postgres RLS verification tests).
+- **Supabase Auth & Workspace Isolation:** Email/password sign-in, signup, server-verified cookie sessions via `@supabase/ssr`, optional isolated demo personas (`DEMO_MODE_ENABLED=true` with real Supabase Auth accounts), profile editing (`PATCH /api/profile`), and admin-gated facility location creation (`POST /api/locations`).
+- **Deterministic Rules & Lifecycle Foundations:** Unit-tested TypeScript rules engine (`src/lib/rules-engine.ts`) and RBAC/lifecycle state machine (`src/lib/lifecycle.ts`).
+- **7 Core Routes:** `/`, `/login`, `/dashboard`, `/scan` (Phase 2 placeholder), `/reloop` (Phase 3 placeholder), `/ops` (Phase 4 placeholder), `/settings`.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **UI & Styling:** Tailwind CSS v4, `shadcn/ui` (`@base-ui/react`), `lucide-react`
+- **Validation & Forms:** Zod, React Hook Form (`@hookform/resolvers`)
+- **Backend & Auth:** Next.js Route Handlers, Supabase Auth, Supabase PostgreSQL (RLS), Supabase Storage (planned in Phase 2+)
+- **Testing:** Vitest (unit tests), Playwright (desktop + mobile E2E)
+
+---
+
+## Setup Instructions
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment variables
+
+Copy `.env.example` to `.env.local` (never commit `.env.local`):
+
+```bash
+cp .env.example .env.local
+```
+
+Required variables for full Supabase Auth and database persistence:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-side only; never exposed to client bundles)
+
+Optional variables:
+
+- `DEMO_MODE_ENABLED=false` (set to `true` only after creating real demo users in Supabase Auth and setting `DEMO_STUDENT_*`, `DEMO_PARTNER_*`, `DEMO_ADMIN_*` credentials)
+- `GEMINI_API_KEY` (reserved for Phase 2 AI Waste Scanner)
+
+### 3. Apply the database schema and seed data
+
+Run the migration and seed files against your Supabase Postgres instance (via Supabase CLI or SQL Editor):
+
+1. Execute [`supabase/migrations/202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql).
+2. Execute [`supabase/seed.sql`](./supabase/seed.sql).
+3. Optionally verify RLS isolation with [`supabase/tests/rls_isolation_check.sql`](./supabase/tests/rls_isolation_check.sql).
+
+### 4. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://127.0.0.1:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 5. Run checks and tests
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Documentation
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Architecture](./docs/ARCHITECTURE.md)
+- [Database & RLS](./docs/DATABASE.md)
+- [Development Plan](./docs/DEVELOPMENT_PLAN.md)

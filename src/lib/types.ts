@@ -1,0 +1,149 @@
+export type OrgType = 'campus' | 'apartment' | 'office' | 'operator';
+
+export type MemberRole = 'student' | 'partner' | 'org_admin' | 'platform_admin';
+
+export type WasteCategory =
+  | 'recyclable'
+  | 'general_waste'
+  | 'organic_compost'
+  | 'e_waste'
+  | 'reusable_donatable'
+  | 'hazardous'
+  | 'uncertain';
+
+export type ItemStatus =
+  | 'scanned'
+  | 'disposed'
+  | 'listed'
+  | 'claimed'
+  | 'collected'
+  | 'recovered'
+  | 'flagged';
+
+export type RouteType = 'reuse' | 'repair' | 'donate' | 'recycle';
+
+export type ListingStatus = 'listed' | 'claimed' | 'collected' | 'recovered' | 'unavailable';
+
+export interface Profile {
+  id: string;
+  email: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isDemoAccount: boolean;
+}
+
+export interface Organization {
+  id: string;
+  slug: string;
+  name: string;
+  orgType: OrgType;
+  region: string;
+  industrialComposting: boolean;
+  strictContamination: boolean;
+  isDemoOrg?: boolean;
+}
+
+export interface Membership {
+  id: string;
+  userId: string;
+  orgId: string;
+  role: MemberRole;
+  isActive: boolean;
+  organization?: Organization;
+}
+
+export interface FacilityLocation {
+  id: string;
+  orgId: string;
+  name: string;
+  buildingCode: string;
+  zoneNotes?: string | null;
+}
+
+export interface WasteRule {
+  id: string;
+  orgId: string | null;
+  materialKey: string;
+  materialLabel: string;
+  disposalCategory: WasteCategory;
+  accepted: boolean;
+  rejectIfContaminated: boolean;
+  prepInstructions: string;
+  specialHandling?: string | null;
+  sourceName: string;
+  updatedAt: string;
+}
+
+export interface DetectedWasteItem {
+  id: string;
+  label: string;
+  box_2d: [number, number, number, number];
+  materials: string[];
+  materialKey: string;
+  condition: 'working' | 'repairable' | 'broken' | 'contaminated' | 'clean';
+  confidence: number;
+  contaminationFlags: string[];
+  hazards: string[];
+  estimatedWeightKg: number;
+}
+
+export interface RuleDecision {
+  detected: DetectedWasteItem;
+  finalCategory: WasteCategory;
+  acceptedLocally: boolean;
+  requiresHumanReview: boolean;
+  reason: string;
+  prepSteps: string[];
+  ruleCitation: {
+    ruleId: string;
+    facilityName: string;
+    sourceName: string;
+    updatedAt: string;
+  };
+  reloopRecommendation?: {
+    eligible: boolean;
+    priority: 1 | 2 | 3 | 4 | 5;
+    suggestedRoute: RouteType;
+    headline: string;
+  };
+}
+
+export interface StatusEvent {
+  id: string;
+  itemId: string;
+  orgId: string;
+  actorId: string;
+  actorName: string;
+  fromStatus: ItemStatus | null;
+  toStatus: ItemStatus;
+  note: string;
+  weightVerifiedKg?: number | null;
+  createdAt: string;
+}
+
+export interface WasteItemRecord {
+  id: string;
+  orgId: string;
+  locationId: string | null;
+  locationName: string;
+  title: string;
+  materials: string[];
+  finalCategory: WasteCategory;
+  condition: DetectedWasteItem['condition'];
+  confidence: number;
+  contaminationFlags: string[];
+  hazards: string[];
+  estimatedWeightKg: number;
+  currentStatus: ItemStatus;
+  routeType?: RouteType;
+  createdAt: string;
+  events: StatusEvent[];
+}
+
+export interface DemoPersonaSpec {
+  key: 'student' | 'partner' | 'org_admin';
+  label: string;
+  role: MemberRole;
+  description: string;
+  configured: boolean;
+}
