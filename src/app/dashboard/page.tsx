@@ -41,8 +41,8 @@ async function DashboardContent() {
           <KeyRound className="size-4" />
           <AlertTitle>Supabase configuration pending</AlertTitle>
           <AlertDescription className="text-xs leading-relaxed">
-            Set <code>NEXT_PUBLIC_SUPABASE_URL</code>, <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, and{' '}
-            <code>SUPABASE_SERVICE_ROLE_KEY</code> in <code>.env.local</code>, then apply{' '}
+            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>, then apply{' '}
             <code>supabase/migrations/202612070001_wasteos_core.sql</code> to activate live auth and
             organization data.
           </AlertDescription>

@@ -89,7 +89,6 @@ export function getIntegrationStatus(
   const missingForPhase1: string[] = [];
   if (!pubData.NEXT_PUBLIC_SUPABASE_URL) missingForPhase1.push('NEXT_PUBLIC_SUPABASE_URL');
   if (!pubData.NEXT_PUBLIC_SUPABASE_ANON_KEY) missingForPhase1.push('NEXT_PUBLIC_SUPABASE_ANON_KEY');
-  if (!supabaseServiceConfigured) missingForPhase1.push('SUPABASE_SERVICE_ROLE_KEY');
 
   return {
     supabasePublicConfigured,

@@ -49,14 +49,14 @@ Copy `.env.example` to `.env.local` (never commit `.env.local`):
 cp .env.example .env.local
 ```
 
-Required variables for full Supabase Auth and database persistence:
+Required variables for live Supabase Auth and RLS-scoped database persistence:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (server-side only; never exposed to client bundles)
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable or anon key)
 
 Optional variables:
 
+- `SUPABASE_SERVICE_ROLE_KEY` (server-side admin workflows only; never required for normal user auth or exposed to client bundles)
 - `DEMO_MODE_ENABLED=false` (set to `true` only after creating real demo users in Supabase Auth and setting `DEMO_STUDENT_*`, `DEMO_PARTNER_*`, `DEMO_ADMIN_*` credentials)
 - `GEMINI_API_KEY` (reserved for Phase 2 AI Waste Scanner)
 

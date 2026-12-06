@@ -17,8 +17,18 @@ describe('env validation', () => {
     expect(status.missingForPhase1).toEqual([
       'NEXT_PUBLIC_SUPABASE_URL',
       'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-      'SUPABASE_SERVICE_ROLE_KEY',
     ]);
+  });
+
+  it('considers Phase 1 ready with URL and publishable/anon key without requiring service-role key', () => {
+    const status = getIntegrationStatus({
+      NEXT_PUBLIC_SUPABASE_URL: 'https://abcdefg.supabase.co',
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_test_key_123456',
+    });
+
+    expect(status.supabasePublicConfigured).toBe(true);
+    expect(status.supabaseServiceConfigured).toBe(false);
+    expect(status.missingForPhase1).toEqual([]);
   });
 
   it('recognizes valid Supabase and isolated demo persona configuration', () => {
