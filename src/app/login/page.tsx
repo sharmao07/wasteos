@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { Recycle, ShieldCheck } from 'lucide-react';
 import { LoginForm } from '@/components/login-form';
@@ -45,7 +46,9 @@ export default function LoginPage() {
           </div>
 
           <div className="min-w-0">
-            <LoginForm status={status} />
+            <Suspense fallback={<div className="h-96 border border-border bg-card" />}>
+              <LoginForm status={status} />
+            </Suspense>
           </div>
         </div>
       </main>

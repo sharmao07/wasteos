@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -33,9 +33,20 @@ type SignupValues = z.infer<typeof SignupFormSchema>;
 
 export function LoginForm({ status }: { status: IntegrationStatus }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const authErrorCode = searchParams.get('auth_error');
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverInfo, setServerInfo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const authErrorMessage =
+    authErrorCode === 'missing_token'
+      ? 'The confirmation link is missing a verification token. Request a new confirmation email below.'
+      : authErrorCode === 'invalid_or_expired'
+        ? 'That confirmation link is invalid, expired, or was already used. Sign in below or resend a confirmation email.'
+        : authErrorCode === 'service_unavailable'
+          ? 'Authentication service is temporarily unavailable.'
+          : null;
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(LoginFormSchema),
@@ -63,13 +74,41 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
     setSubmitting(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/auth/confirm?next=/dashboard`,
       });
       if (error) {
         setServerError(error.message);
         return;
       }
       setServerInfo('If that email is registered, a password reset link has been sent.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onResendConfirmation() {
+    setServerError(null);
+    setServerInfo(null);
+    const email = (loginForm.getValues('email') || signupForm.getValues('email')).trim();
+    if (!email || !email.includes('@')) {
+      setServerError('Enter your email address in the Email field above, then click Resend confirmation.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/auth/resend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setServerError(data.error ?? 'Unable to resend confirmation email.');
+        return;
+      }
+      setServerInfo('Confirmation email sent. Check your inbox and click the verification link.');
+    } catch {
+      setServerError('Network error while resending confirmation email.');
     } finally {
       setSubmitting(false);
     }
@@ -115,7 +154,9 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
         return;
       }
       if (data.needsEmailVerification) {
-        setServerInfo('Account created. Check your email inbox to confirm before signing in.');
+        setServerInfo(
+          'Account created. Check your inbox (and spam folder) for the confirmation link—clicking it will verify your email and take you to the dashboard.'
+        );
       } else {
         router.push('/dashboard');
         router.refresh();
@@ -172,6 +213,26 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
                 Configure <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
                 <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code> to enable
                 live sign-in.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {authErrorMessage && !serverError && (
+            <Alert variant="destructive" data-testid="auth-callback-error">
+              <AlertCircle className="size-4" />
+              <AlertTitle>Email verification could not be completed</AlertTitle>
+              <AlertDescription className="flex flex-col gap-2 text-xs">
+                <span>{authErrorMessage}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  disabled={submitting || !status.supabasePublicConfigured}
+                  onClick={onResendConfirmation}
+                  className="w-fit"
+                >
+                  Resend confirmation email
+                </Button>
               </AlertDescription>
             </Alert>
           )}

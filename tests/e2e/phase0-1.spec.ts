@@ -89,4 +89,18 @@ test.describe('WasteOS Public, Auth & Protected Route Boundaries', () => {
     await page.getByRole('tab', { name: 'Create account' }).click();
     await expect(page.getByLabel('Display name')).toBeVisible();
   });
+
+  test('auth confirm callback handles missing/invalid tokens safely without open redirects', async ({
+    page,
+  }) => {
+    await page.goto('/auth/confirm', { waitUntil: 'networkidle' });
+    await expect(page).toHaveURL(/\/login\?auth_error=missing_token/);
+    await expect(page.getByTestId('auth-callback-error')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resend confirmation email' })).toBeVisible();
+
+    await page.goto('/auth/confirm?token_hash=badtoken&type=email&next=https://evil.com', {
+      waitUntil: 'networkidle',
+    });
+    await expect(page).toHaveURL(/\/login\?auth_error=/);
+  });
 });

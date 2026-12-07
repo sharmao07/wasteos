@@ -8,6 +8,15 @@ const SignupSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters.'),
 });
 
+function resolveRequestOrigin(req: Request): string {
+  const forwardedHost = req.headers.get('x-forwarded-host');
+  const forwardedProto = req.headers.get('x-forwarded-proto') ?? 'https';
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+  return new URL(req.url).origin;
+}
+
 export async function POST(req: Request) {
   const supabase = await createServerSupabase();
   if (!supabase) {
@@ -32,10 +41,12 @@ export async function POST(req: Request) {
     );
   }
 
+  const origin = resolveRequestOrigin(req);
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
+      emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
       data: {
         display_name: parsed.data.displayName,
       },

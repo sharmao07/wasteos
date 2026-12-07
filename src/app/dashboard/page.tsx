@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { VerifiedBanner } from '@/components/verified-banner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -74,6 +75,8 @@ async function DashboardContent() {
           </Button>
         </div>
       </div>
+
+      <VerifiedBanner />
 
       {!ctx.configured && (
         <Alert>
