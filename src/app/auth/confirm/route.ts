@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
     });
 
     if (!error) {
-      const dest = new URL(safeNext, request.url);
+      const targetPath = rawType === 'recovery' ? '/settings' : safeNext;
+      const dest = new URL(targetPath, request.url);
       dest.searchParams.set('verified', rawType === 'recovery' ? 'recovery' : '1');
       return NextResponse.redirect(dest);
     }

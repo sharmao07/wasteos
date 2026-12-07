@@ -14,6 +14,7 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { canManageOrganization } from '@/lib/lifecycle';
+import { createClient } from '@/lib/supabase/client';
 import type { FacilityLocation, Membership, Profile } from '@/lib/types';
 
 const ProfileSchema = z.object({
@@ -42,6 +43,8 @@ export function SettingsForms({
   const [message, setMessage] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const [addingLocation, setAddingLocation] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [updatingPassword, setUpdatingPassword] = useState(false);
 
   const profileForm = useForm<ProfileValues>({
     resolver: zodResolver(ProfileSchema),
@@ -54,6 +57,32 @@ export function SettingsForms({
   });
 
   const isOrgAdmin = activeMembership ? canManageOrganization(activeMembership.role) : false;
+
+  async function onUpdatePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setMessage(null);
+    if (newPassword.length < 8) {
+      setMessage({ kind: 'err', text: 'New password must be at least 8 characters.' });
+      return;
+    }
+    const supabase = createClient();
+    if (!supabase) {
+      setMessage({ kind: 'err', text: 'Supabase is not configured.' });
+      return;
+    }
+    setUpdatingPassword(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        setMessage({ kind: 'err', text: error.message });
+        return;
+      }
+      setNewPassword('');
+      setMessage({ kind: 'ok', text: 'Password updated successfully.' });
+    } finally {
+      setUpdatingPassword(false);
+    }
+  }
 
   async function onSaveProfile(values: ProfileValues) {
     setMessage(null);
@@ -148,6 +177,23 @@ export function SettingsForms({
 
               <Button type="submit" disabled={savingProfile} className="w-fit">
                 {savingProfile ? 'Saving...' : 'Save profile'}
+              </Button>
+            </form>
+
+            <form onSubmit={onUpdatePassword} className="mt-6 flex flex-col gap-3 border-t border-border pt-5">
+              <Field>
+                <FieldLabel htmlFor="settings-new-password">New password</FieldLabel>
+                <Input
+                  id="settings-new-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Minimum 8 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                />
+              </Field>
+              <Button type="submit" variant="outline" disabled={updatingPassword} className="w-fit">
+                {updatingPassword ? 'Updating...' : 'Update password'}
               </Button>
             </form>
           </CardContent>
