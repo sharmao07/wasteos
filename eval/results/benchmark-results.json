@@ -1,75 +1,98 @@
 {
-  "status": "blocked_live_api",
+  "status": "partial",
   "mode": "live",
-  "model": "gemini-3.5-flash",
-  "evaluatedAt": "2026-12-07T15:44:55.828Z",
+  "model": "gemini-3.5-flash-lite",
+  "evaluatedAt": "2026-12-07T17:55:50.376Z",
   "datasetCount": 30,
-  "completedCount": 0,
-  "failedCount": 30,
+  "completedCount": 22,
+  "failedCount": 8,
   "metrics": {
-    "materialClassificationAccuracyPct": null,
-    "facilityRuleAgreementPct": null,
-    "uncertaintyManualReviewRatePct": null,
-    "multiObjectDetectionRatePct": null,
-    "boundingBoxValidRatePct": null,
-    "latencyMs": null
+    "materialClassificationAccuracyPct": 77.3,
+    "facilityRuleAgreementPct": 86.4,
+    "uncertaintyManualReviewRatePct": 0,
+    "multiObjectDetectionRatePct": 75,
+    "boundingBoxValidRatePct": 97.9,
+    "latencyMs": {
+      "min": 2378,
+      "median": 6170,
+      "mean": 8510,
+      "max": 18323
+    }
   },
   "results": [
     {
       "id": "sample-01-campus-multi",
       "filePath": "public/samples/sample-campus-multi.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2670,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 13446,
+      "detectedCount": 3,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "pla_bioplastic",
+        "aluminum_can",
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "pet_plastic",
         "aluminum_can",
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "general_waste",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 3,
+      "totalBoxesCount": 3
     },
     {
       "id": "sample-02-ewaste-desk",
       "filePath": "public/samples/sample-ewaste-desk.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2872,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 18323,
+      "detectedCount": 4,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "lithium_electronics",
+        "aluminum_can",
+        "cardboard_paper",
+        "lithium_electronics"
+      ],
       "expectedMaterials": [
         "lithium_electronics"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "e_waste",
+        "recyclable",
+        "recyclable",
+        "e_waste"
+      ],
       "expectedCategory": "e_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 4,
+      "totalBoxesCount": 4
     },
     {
       "id": "sample-03-greasy-clamshell",
       "filePath": "public/samples/sample-greasy-clamshell.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2525,
+      "errorCode": "INVALID_JSON",
+      "errorMessage": "Malformed detection payload: Invalid input: expected number, received array",
+      "latencyMs": 13270,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -91,9 +114,9 @@
       "id": "plastic-01",
       "filePath": "eval/dataset/images/plastic-01.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2520,
+      "errorCode": "503_UNAVAILABLE",
+      "errorMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+      "latencyMs": 23844,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -113,56 +136,66 @@
     {
       "id": "plastic-02",
       "filePath": "eval/dataset/images/plastic-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2085,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 4626,
+      "detectedCount": 2,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "pet_plastic",
+        "pet_plastic"
+      ],
       "expectedMaterials": [
         "pet_plastic"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 2,
+      "totalBoxesCount": 2
     },
     {
       "id": "plastic-03",
       "filePath": "eval/dataset/images/plastic-03.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2218,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 17442,
+      "detectedCount": 1,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": false,
+      "detectedMaterials": [
+        "organic_food"
+      ],
       "expectedMaterials": [
         "pet_plastic"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": false,
+      "ruleCategories": [
+        "organic_compost"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": false,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "plastic-04",
       "filePath": "eval/dataset/images/plastic-04.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2290,
+      "errorCode": "INVALID_JSON",
+      "errorMessage": "Malformed detection payload: Invalid input: expected number, received array",
+      "latencyMs": 2615,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -182,33 +215,37 @@
     {
       "id": "paper-01",
       "filePath": "eval/dataset/images/paper-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2119,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 4798,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "paper-02",
       "filePath": "eval/dataset/images/paper-02.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2128,
+      "errorCode": "503_UNAVAILABLE",
+      "errorMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+      "latencyMs": 10393,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -228,263 +265,329 @@
     {
       "id": "paper-03",
       "filePath": "eval/dataset/images/paper-03.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2682,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 8049,
+      "detectedCount": 3,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "cardboard_paper",
+        "cardboard_paper",
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 3,
+      "totalBoxesCount": 3
     },
     {
       "id": "paper-04",
       "filePath": "eval/dataset/images/paper-04.png",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2285,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 6170,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "glass-01",
       "filePath": "eval/dataset/images/glass-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2149,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 12775,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "glass"
+      ],
       "expectedMaterials": [
         "glass"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "glass-02",
       "filePath": "eval/dataset/images/glass-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2278,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 11331,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "textile_clothing"
+      ],
       "expectedMaterials": [
         "glass"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": false,
+      "ruleCategories": [
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "glass-03",
       "filePath": "eval/dataset/images/glass-03.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2170,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 10348,
+      "detectedCount": 6,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "glass",
+        "glass",
+        "glass",
+        "glass",
+        "glass",
+        "glass"
+      ],
       "expectedMaterials": [
         "glass"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 6,
+      "totalBoxesCount": 6
     },
     {
       "id": "metal-02",
       "filePath": "eval/dataset/images/metal-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2010,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 2556,
+      "detectedCount": 2,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "organic_food",
+        "textile_clothing"
+      ],
       "expectedMaterials": [
         "aluminum_can"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": false,
+      "ruleCategories": [
+        "organic_compost",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 2,
+      "totalBoxesCount": 2
     },
     {
       "id": "metal-03",
       "filePath": "eval/dataset/images/metal-03.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2274,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 5270,
+      "detectedCount": 4,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "aluminum_can",
+        "aluminum_can",
+        "aluminum_can",
+        "aluminum_can"
+      ],
       "expectedMaterials": [
         "aluminum_can"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 4,
+      "totalBoxesCount": 4
     },
     {
       "id": "ewaste-01",
       "filePath": "eval/dataset/images/ewaste-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2117,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 2378,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "lithium_electronics"
+      ],
       "expectedMaterials": [
         "lithium_electronics"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "e_waste"
+      ],
       "expectedCategory": "e_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
       "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "totalBoxesCount": 1
     },
     {
       "id": "ewaste-02",
       "filePath": "eval/dataset/images/ewaste-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2365,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 4322,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "lithium_electronics"
+      ],
       "expectedMaterials": [
         "lithium_electronics"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "e_waste"
+      ],
       "expectedCategory": "e_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "ewaste-04",
       "filePath": "eval/dataset/images/ewaste-04.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2270,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 3541,
+      "detectedCount": 1,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": false,
+      "detectedMaterials": [
+        "lithium_electronics"
+      ],
       "expectedMaterials": [
         "lithium_electronics"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "e_waste"
+      ],
       "expectedCategory": "e_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "contam-03",
       "filePath": "eval/dataset/images/contam-03.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2084,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 14346,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "organic_food"
+      ],
       "expectedMaterials": [
         "organic_food"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "organic_compost"
+      ],
       "expectedCategory": "organic_compost",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "ambig-02",
       "filePath": "eval/dataset/images/ambig-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2134,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 5607,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -493,10 +596,10 @@
       "expectedMaterials": [
         "unknown"
       ],
-      "materialMatch": null,
+      "materialMatch": false,
       "ruleCategories": [],
       "expectedCategory": "uncertain",
-      "ruleAgreement": null,
+      "ruleAgreement": false,
       "manualReviewCount": 0,
       "validBoxesCount": 0,
       "totalBoxesCount": 0
@@ -504,79 +607,95 @@
     {
       "id": "multi-01",
       "filePath": "eval/dataset/images/multi-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2124,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 3700,
+      "detectedCount": 3,
       "expectedMinObjects": 2,
       "multiObject": true,
-      "multiObjectPass": null,
-      "detectedMaterials": [],
+      "multiObjectPass": true,
+      "detectedMaterials": [
+        "pet_plastic",
+        "glass",
+        "pet_plastic"
+      ],
       "expectedMaterials": [
         "pet_plastic"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 3,
+      "totalBoxesCount": 3
     },
     {
       "id": "reuse-01",
       "filePath": "eval/dataset/images/reuse-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2113,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 2428,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "furniture_wood"
+      ],
       "expectedMaterials": [
         "furniture_wood"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "reusable_donatable"
+      ],
       "expectedCategory": "reusable_donatable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "metal-01",
       "filePath": "eval/dataset/images/metal-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2184,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 5962,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "aluminum_can"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": false,
+      "ruleCategories": [
+        "recyclable"
+      ],
       "expectedCategory": "recyclable",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "ewaste-03",
       "filePath": "eval/dataset/images/ewaste-03.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2084,
+      "errorCode": "503_UNAVAILABLE",
+      "errorMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+      "latencyMs": 5433,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,
@@ -596,56 +715,78 @@
     {
       "id": "contam-01",
       "filePath": "eval/dataset/images/contam-01.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2424,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 12930,
+      "detectedCount": 1,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "general_waste"
+      ],
       "expectedCategory": "general_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": true,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 1,
+      "totalBoxesCount": 1
     },
     {
       "id": "contam-02",
       "filePath": "eval/dataset/images/contam-02.jpg",
-      "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2179,
-      "detectedCount": 0,
+      "status": "ok",
+      "errorCode": null,
+      "errorMessage": null,
+      "latencyMs": 16877,
+      "detectedCount": 8,
       "expectedMinObjects": 1,
       "multiObject": false,
       "multiObjectPass": null,
-      "detectedMaterials": [],
+      "detectedMaterials": [
+        "cardboard_paper",
+        "cardboard_paper",
+        "cardboard_paper",
+        "cardboard_paper",
+        "cardboard_paper",
+        "organic_food",
+        "cardboard_paper",
+        "cardboard_paper"
+      ],
       "expectedMaterials": [
         "cardboard_paper"
       ],
-      "materialMatch": null,
-      "ruleCategories": [],
+      "materialMatch": true,
+      "ruleCategories": [
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "recyclable",
+        "organic_compost",
+        "recyclable",
+        "recyclable"
+      ],
       "expectedCategory": "general_waste",
-      "ruleAgreement": null,
+      "ruleAgreement": false,
       "manualReviewCount": 0,
-      "validBoxesCount": 0,
-      "totalBoxesCount": 0
+      "validBoxesCount": 8,
+      "totalBoxesCount": 8
     },
     {
       "id": "contam-04",
       "filePath": "eval/dataset/images/contam-04.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2004,
+      "errorCode": "503_UNAVAILABLE",
+      "errorMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+      "latencyMs": 5905,
       "detectedCount": 0,
       "expectedMinObjects": 2,
       "multiObject": true,
@@ -666,9 +807,9 @@
       "id": "multi-02",
       "filePath": "eval/dataset/images/multi-02.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2214,
+      "errorCode": "503_UNAVAILABLE",
+      "errorMessage": "{\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}",
+      "latencyMs": 9181,
       "detectedCount": 0,
       "expectedMinObjects": 2,
       "multiObject": true,
@@ -689,9 +830,9 @@
       "id": "ambig-01",
       "filePath": "eval/dataset/images/ambig-01.jpg",
       "status": "error",
-      "errorCode": "429_RATE_LIMIT",
-      "errorMessage": "{\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. ",
-      "latencyMs": 2230,
+      "errorCode": "INVALID_JSON",
+      "errorMessage": "Malformed detection payload: Invalid input: expected number, received array",
+      "latencyMs": 3939,
       "detectedCount": 0,
       "expectedMinObjects": 1,
       "multiObject": false,

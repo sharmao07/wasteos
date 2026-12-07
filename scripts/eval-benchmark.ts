@@ -205,7 +205,7 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() || '';
-  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
   if (dryRun || !apiKey) {
     const status = dryRun ? 'dry_run_dataset_verified' : 'blocked_missing_api_key';
@@ -240,42 +240,59 @@ async function main() {
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const res = await ai.models.generateContent({
-          model,
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                { inlineData: { mimeType: entry.mime, data: base64 } },
-                {
-                  text: [
-                    'Identify each distinct waste or recoverable item in this photograph.',
-                    'Return JSON matching { "items": [{ "id", "label", "box_2d": [ymin,xmin,ymax,xmax], "materials": string[], "materialKey": one of ["pet_plastic","pla_bioplastic","lithium_electronics","aluminum_can","cardboard_paper","glass","organic_food","textile_clothing","furniture_wood","unknown"], "aiCategory": one of ["recyclable","general_waste","organic_compost","e_waste","reusable_donatable","hazardous","uncertain"], "condition": one of ["working","repairable","broken","contaminated","clean"], "confidence": number, "explanation": string, "uncertain": boolean, "contaminationFlags": string[], "hazards": string[], "estimatedWeightKg": number }] }.',
-                    'Return ONLY valid JSON.',
-                  ].join(' '),
-                },
-              ],
+        const res = await Promise.race([
+          ai.models.generateContent({
+            model,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { inlineData: { mimeType: entry.mime, data: base64 } },
+                  {
+                    text: [
+                      'Identify each distinct waste or recoverable item in this photograph.',
+                      'Return JSON matching { "items": [{ "id": string, "label": string, "box_2d": [ymin,xmin,ymax,xmax], "materials": string[], "materialKey": one of ["pet_plastic","pla_bioplastic","lithium_electronics","aluminum_can","cardboard_paper","glass","organic_food","textile_clothing","furniture_wood","unknown"], "aiCategory": one of ["recyclable","general_waste","organic_compost","e_waste","reusable_donatable","hazardous","uncertain"], "condition": one of ["working","repairable","broken","contaminated","clean"], "confidence": number, "explanation": string, "uncertain": boolean, "contaminationFlags": string[], "hazards": string[], "estimatedWeightKg": number }] }.',
+                      'Return ONLY valid JSON.',
+                    ].join(' '),
+                  },
+                ],
+              },
+            ],
+            config: {
+              responseMimeType: 'application/json',
+              temperature: 0.1,
             },
-          ],
-          config: {
-            responseMimeType: 'application/json',
-            temperature: 0.1,
-          },
-        });
+          }),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('TIMEOUT: 15s exceeded')), 15_000)
+          ),
+        ]);
         rawText = res.text ?? null;
         errCode = null;
         errMsg = null;
         break;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        errCode = msg.includes('503') ? '503_UNAVAILABLE' : msg.includes('429') ? '429_RATE_LIMIT' : 'API_ERROR';
+        const isQuotaExhausted = msg.includes('limit: 0') || msg.includes('GenerateRequestsPerDay');
+        errCode = isQuotaExhausted
+          ? '429_QUOTA_EXHAUSTED'
+          : msg.includes('TIMEOUT')
+            ? 'TIMEOUT'
+            : msg.includes('503')
+              ? '503_UNAVAILABLE'
+              : msg.includes('429')
+                ? '429_RATE_LIMIT'
+                : 'API_ERROR';
         errMsg = msg.slice(0, 200);
-        if (attempt === 0 && (errCode === '503_UNAVAILABLE' || errCode === '429_RATE_LIMIT')) {
+        if (attempt < 1 && !isQuotaExhausted && (errCode === '503_UNAVAILABLE' || errCode === '429_RATE_LIMIT')) {
           await new Promise((r) => setTimeout(r, 1500));
           continue;
         }
+        break;
       }
     }
+    console.error(`[${results.length + 1}/${manifest.length}] ${entry.id} -> ${rawText ? 'OK' : errCode}`);
+    await new Promise((r) => setTimeout(r, 1000));
 
     const latencyMs = Date.now() - started;
 

@@ -90,8 +90,18 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     if (err instanceof GeminiScanError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: err.statusCode });
+      console.warn('[WasteOS][Scan]', {
+        code: err.code,
+        statusCode: err.statusCode,
+        retryable: err.retryable,
+        orgId: membership.orgId,
+      });
+      return NextResponse.json(
+        { error: err.message, code: err.code, retryable: err.retryable },
+        { status: err.statusCode }
+      );
     }
+    console.error('[WasteOS][Scan] unexpected_error', { orgId: membership.orgId });
     return NextResponse.json(
       { error: 'Unexpected error analyzing image. No scan record was saved.' },
       { status: 500 }

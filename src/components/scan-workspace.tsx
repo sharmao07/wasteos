@@ -235,6 +235,31 @@ export function ScanWorkspace({
     }
   }
 
+  function handleManualReviewFallback() {
+    const manualItem = {
+      id: `manual-${Date.now()}`,
+      label: selectedFile?.name.replace(/\.[^.]+$/, '') || activeSample?.title || 'Unclassified Item',
+      box_2d: [50, 50, 950, 950] as [number, number, number, number],
+      materials: ['unknown'],
+      materialKey: 'unknown',
+      aiCategory: 'uncertain' as const,
+      condition: 'clean' as const,
+      confidence: 0,
+      explanation: 'AI vision was unavailable; created for manual facility inspection.',
+      uncertain: true,
+      contaminationFlags: [],
+      hazards: [],
+      estimatedWeightKg: 0.25,
+    };
+    const decision = evaluateWasteRules(manualItem, effectiveOrg, SEED_WASTE_RULES);
+    setDecisions([decision]);
+    setSelectedObjectId(manualItem.id);
+    setScanSourceMode(null);
+    setUsedModel('manual-fallback');
+    setLatencyMs(null);
+    setScanError(null);
+  }
+
   async function handlePreviewSampleRules() {
     if (!activeSample) return;
     setScanning(true);
@@ -427,8 +452,33 @@ export function ScanWorkspace({
       {scanError && (
         <Alert variant="destructive" data-testid="scan-error-alert">
           <AlertCircle className="size-4" />
-          <AlertTitle>Scan notice</AlertTitle>
-          <AlertDescription>{scanError}</AlertDescription>
+          <AlertTitle>AI scan could not be completed</AlertTitle>
+          <AlertDescription className="flex flex-col gap-2.5 text-xs">
+            <span>{scanError}</span>
+            {authenticated && (selectedFile || activeSample) && (
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  disabled={scanning}
+                  onClick={handleRunLiveGeminiScan}
+                >
+                  Retry Live Scan
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="secondary"
+                  disabled={scanning}
+                  onClick={handleManualReviewFallback}
+                  data-testid="manual-fallback-button"
+                >
+                  Log for Manual Review
+                </Button>
+              </div>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 

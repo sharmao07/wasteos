@@ -6,6 +6,8 @@ import type { DetectedWasteItem } from './types';
 
 export type GeminiErrorCode =
   | 'MISSING_API_KEY'
+  | 'INVALID_API_KEY'
+  | 'QUOTA_EXHAUSTED'
   | 'RATE_LIMITED'
   | 'SERVICE_UNAVAILABLE'
   | 'TIMEOUT'
@@ -14,12 +16,19 @@ export type GeminiErrorCode =
 export class GeminiScanError extends Error {
   readonly code: GeminiErrorCode;
   readonly statusCode: 429 | 502 | 503;
+  readonly retryable: boolean;
 
-  constructor(code: GeminiErrorCode, message: string, statusCode: 429 | 502 | 503) {
+  constructor(
+    code: GeminiErrorCode,
+    message: string,
+    statusCode: 429 | 502 | 503,
+    retryable = false
+  ) {
     super(message);
     this.name = 'GeminiScanError';
     this.code = code;
     this.statusCode = statusCode;
+    this.retryable = retryable;
   }
 }
 
@@ -169,6 +178,28 @@ export interface InteractionClientLike {
   };
 }
 
+export interface GenerateContentClientLike {
+  models: {
+    generateContent: (params: {
+      model: string;
+      contents: Array<{
+        role: 'user';
+        parts: Array<
+          | { inlineData: { mimeType: SupportedImageMimeType; data: string } }
+          | { text: string }
+        >;
+      }>;
+      config?: {
+        systemInstruction?: string;
+        responseMimeType?: string;
+        responseSchema?: Record<string, unknown>;
+        temperature?: number;
+        maxOutputTokens?: number;
+      };
+    }) => Promise<{ text?: string }>;
+  };
+}
+
 function extractTextFromInteraction(interaction: {
   output_text?: string;
   steps?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
@@ -192,7 +223,21 @@ function extractTextFromInteraction(interaction: {
   return null;
 }
 
-function mapProviderError(err: unknown): GeminiScanError {
+export function stripMarkdownJsonFence(raw: string): string {
+  const trimmed = raw.trim();
+  const match = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return match ? match[1].trim() : trimmed;
+}
+
+function extractRetryDelayMs(rawMsg: string): number | null {
+  const match = rawMsg.match(/retryDelay["']?\s*:\s*["']?(\d+)s/i) ?? rawMsg.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+  if (!match) return null;
+  const seconds = Number(match[1]);
+  if (!Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.min(seconds * 1000, 6000);
+}
+
+export function mapProviderError(err: unknown): GeminiScanError {
   if (err instanceof GeminiScanError) return err;
 
   const status =
@@ -203,101 +248,227 @@ function mapProviderError(err: unknown): GeminiScanError {
     err instanceof Error ? err.message : typeof err === 'string' ? err : 'Gemini request failed';
   const lower = rawMsg.toLowerCase();
 
+  if (status === 401 || status === 403 || lower.includes('api key not valid') || lower.includes('permission_denied')) {
+    return new GeminiScanError(
+      'INVALID_API_KEY',
+      'Gemini server credentials were rejected. Contact an administrator to verify GEMINI_API_KEY.',
+      503,
+      false
+    );
+  }
+
+  if (
+    lower.includes('limit: 0') ||
+    lower.includes('generaterequestsperday') ||
+    lower.includes('billing details')
+  ) {
+    return new GeminiScanError(
+      'QUOTA_EXHAUSTED',
+      'Gemini daily API quota is exhausted. Retry later or switch to a billed key; you can still log items manually.',
+      429,
+      false
+    );
+  }
+
   if (status === 429 || lower.includes('rate limit') || lower.includes('resource_exhausted') || lower.includes('quota')) {
     return new GeminiScanError(
       'RATE_LIMITED',
-      'Gemini AI rate limit reached. Please wait a moment and try again.',
-      429
+      'Gemini AI rate limit reached. Wait a few seconds and retry, or log the item manually.',
+      429,
+      true
     );
   }
 
   if (lower.includes('timeout') || lower.includes('timed out') || lower.includes('abort')) {
     return new GeminiScanError(
       'TIMEOUT',
-      'Gemini vision analysis timed out. Please retry with a smaller or clearer image.',
-      503
+      'Gemini vision analysis timed out. Retry with a clearer or smaller photo.',
+      503,
+      true
+    );
+  }
+
+  if (status === 400 || status === 404 || lower.includes('not found') || lower.includes('no longer available')) {
+    return new GeminiScanError(
+      'SERVICE_UNAVAILABLE',
+      'Configured Gemini vision model is unavailable or rejected the request.',
+      503,
+      false
     );
   }
 
   return new GeminiScanError(
     'SERVICE_UNAVAILABLE',
-    'Gemini vision service is temporarily unavailable. No scan record was saved.',
-    503
+    'Gemini vision service is temporarily unavailable (upstream 503). Retry shortly or log the item manually.',
+    503,
+    true
   );
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Gemini request timed out')), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export async function analyzeWasteImageWithGemini(
   base64Data: string,
   mimeType: SupportedImageMimeType,
-  deps?: { client?: InteractionClientLike; model?: string; maxObjects?: number }
+  deps?: {
+    client?: InteractionClientLike;
+    generateClient?: GenerateContentClientLike;
+    model?: string;
+    maxObjects?: number;
+    maxRetries?: number;
+    timeoutMs?: number;
+    sleepFn?: (ms: number) => Promise<void>;
+  }
 ): Promise<{ items: DetectedWasteItem[]; model: string; latencyMs: number }> {
   const cfg = getGeminiServerConfig();
   const model = deps?.model ?? cfg.model;
   const maxObjects = deps?.maxObjects ?? cfg.maxObjects;
+  const maxRetries = deps?.maxRetries ?? 2;
+  const timeoutMs = deps?.timeoutMs ?? 20_000;
+  const sleep = deps?.sleepFn ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
 
-  if (!deps?.client && !cfg.apiKey) {
+  if (!deps?.client && !deps?.generateClient && !cfg.apiKey) {
     throw new GeminiScanError(
       'MISSING_API_KEY',
       'Gemini API key is not configured on the server. Add GEMINI_API_KEY in .env.local to run live AI scans.',
-      503
+      503,
+      false
     );
   }
-
-  const client: InteractionClientLike =
-    deps?.client ?? (new GoogleGenAI({ apiKey: cfg.apiKey }) as unknown as InteractionClientLike);
 
   const startedAt = Date.now();
 
-  let interaction: Awaited<ReturnType<InteractionClientLike['interactions']['create']>>;
-  try {
-    interaction = await client.interactions.create(
-      {
-        model,
-        store: false,
-        system_instruction: SYSTEM_PROMPT,
-        input: [
-          {
-            type: 'image',
-            data: base64Data,
-            mime_type: mimeType,
-          },
-          {
+  // Backward-compatible path for mocked InteractionClientLike unit tests
+  if (deps?.client) {
+    let interaction: Awaited<ReturnType<InteractionClientLike['interactions']['create']>>;
+    try {
+      interaction = await deps.client.interactions.create(
+        {
+          model,
+          store: false,
+          system_instruction: SYSTEM_PROMPT,
+          input: [
+            { type: 'image', data: base64Data, mime_type: mimeType },
+            {
+              type: 'text',
+              text: `Identify up to ${maxObjects} distinct visible waste or recoverable objects in this photograph and return structured JSON.`,
+            },
+          ],
+          response_format: {
             type: 'text',
-            text: `Identify up to ${maxObjects} distinct visible waste or recoverable objects in this photograph and return structured JSON.`,
+            mime_type: 'application/json',
+            schema: GEMINI_DETECTION_RESPONSE_SCHEMA,
           },
-        ],
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: GEMINI_DETECTION_RESPONSE_SCHEMA,
+          generation_config: { max_output_tokens: 2048 },
         },
-        generation_config: {
-          max_output_tokens: 2048,
-        },
-      },
-      {
-        timeout_ms: 25_000,
-        retries: {
-          strategy: 'attempt-count-backoff',
-          maxRetries: 1,
-          retryConnectionErrors: false,
-        },
+        {
+          timeout_ms: timeoutMs,
+          retries: { strategy: 'attempt-count-backoff', maxRetries: 1, retryConnectionErrors: false },
+        }
+      );
+    } catch (err) {
+      throw mapProviderError(err);
+    }
+
+    if (interaction.status === 'failed' || interaction.status === 'cancelled') {
+      throw new GeminiScanError(
+        'SERVICE_UNAVAILABLE',
+        'Gemini could not complete image analysis. Please retry.',
+        503,
+        true
+      );
+    }
+
+    const rawText = extractTextFromInteraction(interaction);
+    if (!rawText) {
+      throw new GeminiScanError('INVALID_RESPONSE', 'Gemini returned an empty response. No scan record was saved.', 502);
+    }
+
+    let parsedJson: unknown;
+    try {
+      parsedJson = JSON.parse(stripMarkdownJsonFence(rawText));
+    } catch {
+      throw new GeminiScanError('INVALID_RESPONSE', 'Gemini returned malformed JSON. No scan record was saved.', 502);
+    }
+
+    try {
+      const items = normalizeDetectedItems(parsedJson, maxObjects);
+      return { items, model, latencyMs: Date.now() - startedAt };
+    } catch (err) {
+      throw new GeminiScanError(
+        'INVALID_RESPONSE',
+        err instanceof Error ? err.message : 'Invalid detection schema returned by Gemini.',
+        502
+      );
+    }
+  }
+
+  // Standard SDK path: ai.models.generateContent with bounded exponential backoff
+  const genClient: GenerateContentClientLike =
+    deps?.generateClient ?? (new GoogleGenAI({ apiKey: cfg.apiKey }) as unknown as GenerateContentClientLike);
+
+  let rawText: string | null = null;
+  let lastError: GeminiScanError | null = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await withTimeout(
+        genClient.models.generateContent({
+          model,
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { inlineData: { mimeType, data: base64Data } },
+                {
+                  text: `Identify up to ${maxObjects} distinct visible waste or recoverable objects in this photograph and return structured JSON.`,
+                },
+              ],
+            },
+          ],
+          config: {
+            systemInstruction: SYSTEM_PROMPT,
+            responseMimeType: 'application/json',
+            responseSchema: GEMINI_DETECTION_RESPONSE_SCHEMA,
+            temperature: 0.1,
+            maxOutputTokens: 2048,
+          },
+        }),
+        timeoutMs
+      );
+      rawText = response.text ?? null;
+      lastError = null;
+      break;
+    } catch (err) {
+      const mapped = mapProviderError(err);
+      lastError = mapped;
+      const rawMsg = err instanceof Error ? err.message : String(err);
+      if (!mapped.retryable || attempt >= maxRetries) {
+        break;
       }
-    );
-  } catch (err) {
-    throw mapProviderError(err);
+      const hintedMs = extractRetryDelayMs(rawMsg);
+      const backoffMs = hintedMs ?? Math.min(1000 * Math.pow(2, attempt), 4000);
+      await sleep(backoffMs);
+    }
   }
 
-  if (interaction.status === 'failed' || interaction.status === 'cancelled') {
-    throw new GeminiScanError(
-      'SERVICE_UNAVAILABLE',
-      'Gemini could not complete image analysis. Please retry.',
-      503
-    );
+  if (lastError) {
+    throw lastError;
   }
 
-  const rawText = extractTextFromInteraction(interaction);
-  if (!rawText) {
+  if (!rawText || !rawText.trim()) {
     throw new GeminiScanError(
       'INVALID_RESPONSE',
       'Gemini returned an empty response. No scan record was saved.',
@@ -307,7 +478,7 @@ export async function analyzeWasteImageWithGemini(
 
   let parsedJson: unknown;
   try {
-    parsedJson = JSON.parse(rawText);
+    parsedJson = JSON.parse(stripMarkdownJsonFence(rawText));
   } catch {
     throw new GeminiScanError(
       'INVALID_RESPONSE',

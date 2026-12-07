@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 export const DEFAULT_MAX_DETECTED_OBJECTS = 8;
 
 const PublicEnvSchema = z.object({
