@@ -126,7 +126,7 @@ async function DashboardContent() {
                 <ScanLine className="size-4 text-primary" />
                 <span>AI Waste Intelligence</span>
               </CardTitle>
-              <Badge variant="outline">Phase 2 Placeholder</Badge>
+              <Badge variant="secondary">Phase 2 Active</Badge>
             </div>
             <CardDescription>
               Photo upload, Gemini Vision structured identification, and deterministic local rules.

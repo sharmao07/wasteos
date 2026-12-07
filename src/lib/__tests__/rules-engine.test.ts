@@ -35,9 +35,11 @@ describe('deterministic waste rules engine', () => {
 
     expect(campusDecision.finalCategory).toBe('organic_compost');
     expect(campusDecision.acceptedLocally).toBe(true);
+    expect(campusDecision.decisionStatus).toBe('accepted');
 
     expect(apartmentDecision.finalCategory).toBe('general_waste');
     expect(apartmentDecision.acceptedLocally).toBe(false);
+    expect(apartmentDecision.decisionStatus).toBe('rejected');
   });
 
   it('downgrades contaminated PET clamshell unless clarified clean after rinse', () => {
@@ -51,15 +53,17 @@ describe('deterministic waste rules engine', () => {
     const beforeRinse = evaluateWasteRules(greasyClamshell, campusOrg, SEED_WASTE_RULES);
     expect(beforeRinse.finalCategory).toBe('general_waste');
     expect(beforeRinse.acceptedLocally).toBe(false);
+    expect(beforeRinse.decisionStatus).toBe('requires_clarification');
 
     const afterRinse = evaluateWasteRules(greasyClamshell, campusOrg, SEED_WASTE_RULES, {
       isCleanAfterRinse: true,
     });
     expect(afterRinse.finalCategory).toBe('recyclable');
     expect(afterRinse.acceptedLocally).toBe(true);
+    expect(afterRinse.decisionStatus).toBe('accepted');
   });
 
-  it('requires human review when vision confidence is below 70%', () => {
+  it('requires human review when vision confidence is below 70% or material is unknown', () => {
     const blurryItem = makeDetected({
       confidence: 0.54,
     });
@@ -67,6 +71,16 @@ describe('deterministic waste rules engine', () => {
     const decision = evaluateWasteRules(blurryItem, campusOrg, SEED_WASTE_RULES);
     expect(decision.finalCategory).toBe('uncertain');
     expect(decision.requiresHumanReview).toBe(true);
+    expect(decision.decisionStatus).toBe('manual_review_needed');
+
+    const unknownItem = makeDetected({
+      materialKey: 'unknown',
+      confidence: 0.85,
+      uncertain: true,
+    });
+    const unknownDecision = evaluateWasteRules(unknownItem, campusOrg, SEED_WASTE_RULES);
+    expect(unknownDecision.finalCategory).toBe('uncertain');
+    expect(unknownDecision.decisionStatus).toBe('manual_review_needed');
   });
 
   it('routes lithium electronics to e_waste and recommends ReLoop repair when powers on', () => {
@@ -83,6 +97,7 @@ describe('deterministic waste rules engine', () => {
     });
     expect(decision.finalCategory).toBe('e_waste');
     expect(decision.requiresHumanReview).toBe(true);
+    expect(decision.decisionStatus).toBe('manual_review_needed');
     expect(decision.reloopRecommendation?.suggestedRoute).toBe('repair');
   });
 });

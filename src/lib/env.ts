@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-4-hydrogen';
+export const DEFAULT_MAX_DETECTED_OBJECTS = 8;
+
 const PublicEnvSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.string().url().optional(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(10).optional(),
@@ -8,6 +11,8 @@ const PublicEnvSchema = z.object({
 const ServerEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(10).optional(),
   GEMINI_API_KEY: z.string().min(10).optional(),
+  GEMINI_MODEL: z.string().min(3).optional(),
+  GEMINI_MAX_OBJECTS: z.coerce.number().int().min(1).max(20).optional(),
   DEMO_MODE_ENABLED: z.enum(['true', 'false']).optional(),
   DEMO_STUDENT_EMAIL: z.string().email().optional(),
   DEMO_STUDENT_PASSWORD: z.string().min(6).optional(),
@@ -41,6 +46,8 @@ export function validateServerEnv(source: Record<string, string | undefined> = p
   return ServerEnvSchema.safeParse({
     SUPABASE_SERVICE_ROLE_KEY: nonEmpty(source.SUPABASE_SERVICE_ROLE_KEY),
     GEMINI_API_KEY: nonEmpty(source.GEMINI_API_KEY),
+    GEMINI_MODEL: nonEmpty(source.GEMINI_MODEL) ?? DEFAULT_GEMINI_MODEL,
+    GEMINI_MAX_OBJECTS: nonEmpty(source.GEMINI_MAX_OBJECTS) ?? DEFAULT_MAX_DETECTED_OBJECTS,
     DEMO_MODE_ENABLED: source.DEMO_MODE_ENABLED === 'true' ? 'true' : 'false',
     DEMO_STUDENT_EMAIL: nonEmpty(source.DEMO_STUDENT_EMAIL),
     DEMO_STUDENT_PASSWORD: nonEmpty(source.DEMO_STUDENT_PASSWORD),
@@ -51,10 +58,30 @@ export function validateServerEnv(source: Record<string, string | undefined> = p
   });
 }
 
+export function getGeminiServerConfig(
+  source: Record<string, string | undefined> = process.env
+): { apiKey: string | undefined; model: string; maxObjects: number } {
+  const srv = validateServerEnv(source);
+  if (!srv.success) {
+    return {
+      apiKey: undefined,
+      model: DEFAULT_GEMINI_MODEL,
+      maxObjects: DEFAULT_MAX_DETECTED_OBJECTS,
+    };
+  }
+  return {
+    apiKey: srv.data.GEMINI_API_KEY,
+    model: srv.data.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL,
+    maxObjects: srv.data.GEMINI_MAX_OBJECTS ?? DEFAULT_MAX_DETECTED_OBJECTS,
+  };
+}
+
 export interface IntegrationStatus {
   supabasePublicConfigured: boolean;
   supabaseServiceConfigured: boolean;
   geminiConfigured: boolean;
+  geminiModel: string;
+  maxDetectedObjects: number;
   demoModeEnabled: boolean;
   demoPersonasProvisioned: {
     student: boolean;
@@ -78,6 +105,8 @@ export function getIntegrationStatus(
   );
   const supabaseServiceConfigured = Boolean(srvData.SUPABASE_SERVICE_ROLE_KEY);
   const geminiConfigured = Boolean(srvData.GEMINI_API_KEY);
+  const geminiModel = srvData.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL;
+  const maxDetectedObjects = srvData.GEMINI_MAX_OBJECTS ?? DEFAULT_MAX_DETECTED_OBJECTS;
   const demoModeEnabled = srvData.DEMO_MODE_ENABLED === 'true';
 
   const demoPersonasProvisioned = {
@@ -94,6 +123,8 @@ export function getIntegrationStatus(
     supabasePublicConfigured,
     supabaseServiceConfigured,
     geminiConfigured,
+    geminiModel,
+    maxDetectedObjects,
     demoModeEnabled,
     demoPersonasProvisioned,
     missingForPhase1,

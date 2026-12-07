@@ -24,6 +24,12 @@ export type RouteType = 'reuse' | 'repair' | 'donate' | 'recycle';
 
 export type ListingStatus = 'listed' | 'claimed' | 'collected' | 'recovered' | 'unavailable';
 
+export type RuleDecisionStatus =
+  | 'accepted'
+  | 'rejected'
+  | 'requires_clarification'
+  | 'manual_review_needed';
+
 export interface Profile {
   id: string;
   email: string;
@@ -80,8 +86,11 @@ export interface DetectedWasteItem {
   box_2d: [number, number, number, number];
   materials: string[];
   materialKey: string;
+  aiCategory?: WasteCategory;
   condition: 'working' | 'repairable' | 'broken' | 'contaminated' | 'clean';
   confidence: number;
+  explanation?: string;
+  uncertain?: boolean;
   contaminationFlags: string[];
   hazards: string[];
   estimatedWeightKg: number;
@@ -90,8 +99,11 @@ export interface DetectedWasteItem {
 export interface RuleDecision {
   detected: DetectedWasteItem;
   finalCategory: WasteCategory;
+  decisionStatus: RuleDecisionStatus;
   acceptedLocally: boolean;
   requiresHumanReview: boolean;
+  clarificationKind?: 'rinse' | 'powers_on';
+  clarificationPrompt?: string;
   reason: string;
   prepSteps: string[];
   ruleCitation: {

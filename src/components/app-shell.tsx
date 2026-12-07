@@ -31,7 +31,7 @@ import type { Membership, Profile } from '@/lib/types';
 
 const WORKSPACE_NAV = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
-  { href: '/scan', label: 'AI Scanner', icon: ScanLine, phase: 'Phase 2' },
+  { href: '/scan', label: 'AI Scanner', icon: ScanLine, phase: 'Active' },
   { href: '/reloop', label: 'ReLoop Market', icon: Recycle, phase: 'Phase 3' },
   { href: '/ops', label: 'Operations', icon: BarChart3, phase: 'Phase 4' },
   { href: '/settings', label: 'Settings', icon: Settings, phase: 'Active' },

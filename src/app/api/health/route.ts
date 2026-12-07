@@ -10,6 +10,7 @@ export async function GET() {
     supabasePublicConfigured: integration.supabasePublicConfigured,
     supabaseServiceConfigured: integration.supabaseServiceConfigured,
     geminiConfigured: integration.geminiConfigured,
+    geminiModel: integration.geminiModel,
     demoModeEnabled: integration.demoModeEnabled,
     demoPersonasProvisioned: integration.demoPersonasProvisioned,
     missingForPhase1: integration.missingForPhase1,

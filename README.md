@@ -10,25 +10,23 @@ Only an append-only verified recovery event (`status_events.to_status = 'recover
 
 ---
 
-## Current Status (Phase 0 and Phase 1)
-
-Phase 0 (Project Foundation) and Phase 1 (Database & Authentication) are implemented:
+## Current Status (Phases 0, 1, and 2)
 
 - **Application Shell & Design System:** Next.js App Router, React, TypeScript, Tailwind CSS, and `shadcn/ui` (`base-nova`) with warm neutral surfaces (`#F7F6F2`), deep forest-green brand accents (`#14532D`), clean white cards (`#FFFFFF`), desktop sidebar, mobile drawer, organization switcher, loading boundary, and error boundary.
-- **Database Schema & RLS:** Exact 8-table PostgreSQL schema in [`supabase/migrations/202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql) with domain enums, lifecycle transition triggers, immutable append-only `status_events`, role self-escalation prevention, and Row Level Security (`RLS`) on every public table.
-- **Seed & Verification Scripts:** [`supabase/seed.sql`](./supabase/seed.sql) (demo organizations, locations, and disposal rules) and [`supabase/tests/rls_isolation_check.sql`](./supabase/tests/rls_isolation_check.sql) (Postgres RLS verification tests).
-- **Supabase Auth & Workspace Isolation:** Email/password sign-in, signup, server-verified cookie sessions via `@supabase/ssr`, optional isolated demo personas (`DEMO_MODE_ENABLED=true` with real Supabase Auth accounts), profile editing (`PATCH /api/profile`), and admin-gated facility location creation (`POST /api/locations`).
-- **Deterministic Rules & Lifecycle Foundations:** Unit-tested TypeScript rules engine (`src/lib/rules-engine.ts`) and RBAC/lifecycle state machine (`src/lib/lifecycle.ts`).
-- **7 Core Routes:** `/`, `/login`, `/dashboard`, `/scan` (Phase 2 placeholder), `/reloop` (Phase 3 placeholder), `/ops` (Phase 4 placeholder), `/settings`.
+- **Database Schema, Storage & RLS:** 8-table PostgreSQL schema ([`202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql)), search-path remediation ([`202612070002_fix_mutation_fn_search_path.sql`](./supabase/migrations/202612070002_fix_mutation_fn_search_path.sql)), and private `waste-scans` Storage bucket with organization-scoped RLS policies + baseline material rules ([`202612070003_waste_scans_storage.sql`](./supabase/migrations/202612070003_waste_scans_storage.sql)).
+- **Supabase Auth & Workspace Isolation:** Email/password sign-in, signup, server-verified cookie sessions via `@supabase/ssr` + Next.js `proxy.ts`, profile editing (`PATCH /api/profile`), and admin-gated facility location creation (`POST /api/locations`).
+- **AI Waste Intelligence (`/scan`):** Server-side `@google/genai` (`client.interactions.create`, configurable `GEMINI_MODEL`, default `gemini-4-hydrogen`) multi-object material identification, `[ymin, xmin, ymax, xmax]` normalized (`0..1000`) interactive bounding-box overlays, deterministic rules evaluation (`evaluateWasteRules`), clarification prompts, private Storage uploads, and lifecycle-backed scan persistence (`POST /api/scan`, `POST /api/scan/evaluate`, `POST /api/scan/save`, `GET /api/scan/history`).
+- **7 Core Routes:** `/`, `/login`, `/dashboard`, `/scan` (Phase 2 Active), `/reloop` (Phase 3 placeholder), `/ops` (Phase 4 placeholder), `/settings`.
 
 ---
 
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router), React 19, TypeScript
+- **AI Vision:** `@google/genai` (`client.interactions.create`, structured JSON output)
 - **UI & Styling:** Tailwind CSS v4, `shadcn/ui` (`@base-ui/react`), `lucide-react`
 - **Validation & Forms:** Zod, React Hook Form (`@hookform/resolvers`)
-- **Backend & Auth:** Next.js Route Handlers, Supabase Auth, Supabase PostgreSQL (RLS), Supabase Storage (planned in Phase 2+)
+- **Backend, Auth & Storage:** Next.js Route Handlers, Supabase Auth, Supabase PostgreSQL (RLS), Private Supabase Storage (`waste-scans`)
 - **Testing:** Vitest (unit tests), Playwright (desktop + mobile E2E)
 
 ---
@@ -54,21 +52,33 @@ Required variables for live Supabase Auth and RLS-scoped database persistence:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable or anon key)
 
+Required for live Gemini Vision scans (`POST /api/scan`):
+
+- `GEMINI_API_KEY` (server-side only; obtain from Google AI Studio and place only in `.env.local`)
+- `GEMINI_MODEL` (defaults to `gemini-4-hydrogen`)
+- `GEMINI_MAX_OBJECTS` (defaults to `8`, configurable `1..20`)
+
 Optional variables:
 
 - `SUPABASE_SERVICE_ROLE_KEY` (server-side admin workflows only; never required for normal user auth or exposed to client bundles)
 - `DEMO_MODE_ENABLED=false` (set to `true` only after creating real demo users in Supabase Auth and setting `DEMO_STUDENT_*`, `DEMO_PARTNER_*`, `DEMO_ADMIN_*` credentials)
-- `GEMINI_API_KEY` (reserved for Phase 2 AI Waste Scanner)
 
-### 3. Apply the database schema and seed data
+### 3. Apply database migrations and seed data
 
-Run the migration and seed files against your Supabase Postgres instance (via Supabase CLI or SQL Editor):
+Run against your Supabase Postgres instance:
 
 1. Execute [`supabase/migrations/202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql).
-2. Execute [`supabase/seed.sql`](./supabase/seed.sql).
-3. Optionally verify RLS isolation with [`supabase/tests/rls_isolation_check.sql`](./supabase/tests/rls_isolation_check.sql).
+2. Execute [`supabase/migrations/202612070002_fix_mutation_fn_search_path.sql`](./supabase/migrations/202612070002_fix_mutation_fn_search_path.sql).
+3. Execute [`supabase/migrations/202612070003_waste_scans_storage.sql`](./supabase/migrations/202612070003_waste_scans_storage.sql).
+4. Execute [`supabase/seed.sql`](./supabase/seed.sql) once on fresh tables.
 
-### 4. Run locally
+### 4. Image Upload & Scanner Rules
+
+- **Image limits:** `image/jpeg`, `image/png`, and `image/webp` only, up to `5 MB`, verified by both MIME header and file magic-byte signature (`src/lib/image-validation.ts`).
+- **Bounding boxes:** Gemini returns normalized `[ymin, xmin, ymax, xmax]` integer coordinates in `0..1000`. Inverted, degenerate, or out-of-range boxes are rejected; slight border rounding is clamped before scaling to percentage overlays (`src/lib/scan-schema.ts`).
+- **Rules separation:** Gemini only predicts visible object metadata; facility acceptance decisions (`accepted`, `rejected`, `requires_clarification`, `manual_review_needed`) are always computed server-side by `evaluateWasteRules` against the user's organization `waste_rules`.
+
+### 5. Run locally & execute tests
 
 ```bash
 npm run dev
@@ -76,7 +86,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`.
 
-### 5. Run checks and tests
+Run verification checks:
 
 ```bash
 npm run typecheck
