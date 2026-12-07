@@ -249,14 +249,14 @@ export function OpsDashboard({
   return (
     <div className="flex flex-col gap-6">
       {/* Header & Reports Toolbar */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Waste Operations Console
             </h1>
-            <Badge variant="secondary">{activeOrganization.name}</Badge>
-            {userRole && <Badge variant="outline">{ROLE_LABELS[userRole]}</Badge>}
+            <Badge variant="lime" className="font-mono">{activeOrganization.name}</Badge>
+            {userRole && <Badge variant="outline" className="font-mono">{ROLE_LABELS[userRole]}</Badge>}
           </div>
           <p className="text-sm text-muted-foreground">
             Organization-isolated analytics. Only verified recovery events with recorded kilograms count toward diversion totals.
@@ -317,7 +317,7 @@ export function OpsDashboard({
             <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button size="sm" render={<a href={exportHref} download />} className="h-9">
+          <Button render={<a href={exportHref} download />} variant="acid" size="sm" className="h-9">
             <Download className="size-4" />
             Export CSV
           </Button>
@@ -352,66 +352,54 @@ export function OpsDashboard({
 
       {/* 1. Overview KPIs */}
       {analytics && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Items Scanned</CardDescription>
-              <CardTitle className="text-2xl">{analytics.overview.itemsScanned}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Production records in range
-            </CardContent>
-          </Card>
+        <div className="grid divide-y divide-border border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-6">
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Items Scanned</span>
+            <span className="tabular-nums text-2xl font-semibold text-foreground">
+              {analytics.overview.itemsScanned}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Production records</span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>ReLoop Routed</CardDescription>
-              <CardTitle className="text-2xl">{analytics.overview.reloopRouted}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Listed, claimed, collected, or recovered
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">ReLoop Routed</span>
+            <span className="tabular-nums text-2xl font-semibold text-foreground">
+              {analytics.overview.reloopRouted}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Active &amp; completed</span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Pending Handover</CardDescription>
-              <CardTitle className="text-2xl">{analytics.overview.pendingCount}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Listed or claimed awaiting pickup
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Pending Handover</span>
+            <span className="tabular-nums text-2xl font-semibold text-foreground">
+              {analytics.overview.pendingCount}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Listed or claimed</span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Collected</CardDescription>
-              <CardTitle className="text-2xl">{analytics.overview.collectedCount}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Awaiting final recovery weight
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Collected</span>
+            <span className="tabular-nums text-2xl font-semibold text-foreground">
+              {analytics.overview.collectedCount}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Awaiting weight</span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Recovered</CardDescription>
-              <CardTitle className="text-2xl">{analytics.overview.verifiedRecoveredCount}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Confirmed recovery events
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Verified Recovered</span>
+            <span className="tabular-nums text-2xl font-semibold text-foreground">
+              {analytics.overview.verifiedRecoveredCount}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Evidence verified</span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Diverted</CardDescription>
-              <CardTitle className="text-2xl">{formatKg(analytics.overview.verifiedDivertedKg)}</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Recorded kg from verified recoveries only
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 bg-[var(--acid-lime)]/15 p-4">
+            <span className="font-mono text-xs text-[var(--acid-lime-ink)]">Verified Diverted</span>
+            <span className="tabular-nums text-2xl font-semibold text-primary">
+              {formatKg(analytics.overview.verifiedDivertedKg)}
+            </span>
+            <span className="text-[11px] text-muted-foreground">Recorded kg only</span>
+          </div>
         </div>
       )}
 

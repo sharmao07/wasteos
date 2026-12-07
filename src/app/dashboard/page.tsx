@@ -1,11 +1,9 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight,
+  ArrowUpRight,
   BarChart3,
-  Building2,
   KeyRound,
-  MapPin,
   Recycle,
   ScanLine,
   Settings,
@@ -15,25 +13,66 @@ import { WorkspaceLayout } from '@/components/workspace-layout';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { getWorkspaceContext } from '@/lib/auth';
 import { getIntegrationStatus } from '@/lib/env';
+import { loadOpsDashboardData, type OpsDashboardPayload } from '@/lib/ops-service';
+import { createServerSupabase } from '@/lib/supabase/server';
 
 async function DashboardContent() {
-  const [ctx, status] = await Promise.all([getWorkspaceContext(), Promise.resolve(getIntegrationStatus())]);
+  const [ctx, status] = await Promise.all([
+    getWorkspaceContext(),
+    Promise.resolve(getIntegrationStatus()),
+  ]);
+
+  let opsData: OpsDashboardPayload | null = null;
+  if (ctx.authenticated && ctx.activeOrganization) {
+    const supabase = await createServerSupabase();
+    if (supabase) {
+      try {
+        opsData = await loadOpsDashboardData(supabase, ctx);
+      } catch {
+        opsData = null;
+      }
+    }
+  }
+
+  const overview = opsData?.analytics.overview;
+  const contamination = opsData?.analytics.contamination;
+  const collections = opsData?.analytics.collections;
+  const recentItems = opsData?.items.filter((i) => !i.isTestRecord).slice(0, 5) ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Workspace Overview
-          </h1>
-          <Badge variant="secondary">Phase 0 &amp; 1 Foundation</Badge>
+    <div className="flex flex-col gap-8">
+      {/* Header Band */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Workspace Overview
+            </h1>
+            {ctx.activeOrganization && (
+              <Badge variant="lime" className="font-mono">
+                {ctx.activeOrganization.name}
+              </Badge>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {ctx.authenticated && ctx.profile
+              ? `Signed in as ${ctx.profile.displayName} (${ctx.activeMembership?.role ?? 'member'}).`
+              : 'Organization-isolated circular recovery and facility waste ledger.'}
+          </p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Authenticated session status, organization membership, and Phase 2–4 workspace readiness.
-        </p>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button render={<Link href="/scan" />} variant="acid" size="sm">
+            <ScanLine className="size-4" />
+            New Scan
+          </Button>
+          <Button render={<Link href="/reloop" />} variant="outline" size="sm">
+            <Recycle className="size-4" />
+            ReLoop Market
+          </Button>
+        </div>
       </div>
 
       {!ctx.configured && (
@@ -42,9 +81,8 @@ async function DashboardContent() {
           <AlertTitle>Supabase configuration pending</AlertTitle>
           <AlertDescription className="text-xs leading-relaxed">
             Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>, then apply{' '}
-            <code>supabase/migrations/202612070001_wasteos_core.sql</code> to activate live auth and
-            organization data.
+            <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>, then apply
+            database migrations to activate live auth and organization data.
           </AlertDescription>
         </Alert>
       )}
@@ -55,153 +93,189 @@ async function DashboardContent() {
           <AlertTitle>Sign in required for workspace records</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span>
-              You are viewing the unauthenticated workspace shell. Sign in on <code>/login</code> to load
-              your organization memberships and locations.
+              You are viewing the unauthenticated workspace shell. Sign in on <code>/login</code> to
+              load organization metrics, locations, and recovery listings.
             </span>
-            <Button render={<Link href="/login" />} size="sm">
+            <Button render={<Link href="/login" />} variant="acid" size="sm">
               Go to Sign in
             </Button>
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Real Environment & Auth Status Cards */}
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardDescription>Account &amp; Role</CardDescription>
-            <CardTitle className="text-base">
-              {ctx.authenticated && ctx.profile ? ctx.profile.displayName : 'Not signed in'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-            <Badge variant={ctx.authenticated ? 'default' : 'outline'}>
-              {ctx.authenticated ? 'Verified Session' : 'Anonymous'}
-            </Badge>
-            {ctx.activeMembership && (
-              <Badge variant="secondary" className="font-mono">
-                {ctx.activeMembership.role}
-              </Badge>
-            )}
-          </CardContent>
-        </Card>
+      {/* Primary KPI Ledger Strip */}
+      <section className="grid divide-y divide-border border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+        <div className="flex flex-col justify-between gap-3 p-5">
+          <span className="font-mono text-xs text-muted-foreground">Verified Diverted</span>
+          <div className="flex items-baseline gap-2">
+            <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
+              {overview ? overview.verifiedDivertedKg.toFixed(2) : '—'}
+            </span>
+            <span className="font-mono text-xs text-muted-foreground">kg</span>
+          </div>
+          <span className="text-xs text-muted-foreground">
+            {overview
+              ? `${overview.verifiedRecoveredCount} verified handover(s)`
+              : 'Sign in to view verified kg'}
+          </span>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardDescription>Active Organization</CardDescription>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Building2 className="size-4 text-primary" />
-              <span>{ctx.activeOrganization?.name ?? 'None assigned'}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            {ctx.activeOrganization
-              ? `Region: ${ctx.activeOrganization.region} | Type: ${ctx.activeOrganization.orgType}`
-              : 'Memberships determine which buildings and waste records are visible under RLS.'}
-          </CardContent>
-        </Card>
+        <div className="flex flex-col justify-between gap-3 p-5">
+          <span className="font-mono text-xs text-muted-foreground">Items Scanned</span>
+          <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
+            {overview ? overview.itemsScanned : '—'}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {overview ? `${overview.reloopRouted} routed to ReLoop` : 'Production items only'}
+          </span>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardDescription>Facility Locations</CardDescription>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MapPin className="size-4 text-primary" />
-              <span className="tabular-nums">{ctx.locations.length}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="text-xs text-muted-foreground">
-            {status.supabasePublicConfigured
-              ? 'Scoped dynamically by active organization RLS policy.'
-              : 'Awaiting live Supabase connection.'}
-          </CardContent>
-        </Card>
+        <div className="flex flex-col justify-between gap-3 p-5">
+          <span className="font-mono text-xs text-muted-foreground">Contamination Rate</span>
+          <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
+            {contamination ? `${contamination.ratePct}%` : '—'}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {contamination
+              ? `${contamination.contaminatedCount} flagged item(s)`
+              : 'Tracked per facility location'}
+          </span>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 p-5">
+          <span className="font-mono text-xs text-muted-foreground">Open ReLoop Listings</span>
+          <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
+            {collections ? collections.openListings : '—'}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {collections
+              ? `${collections.claimedListings} claimed · ${collections.collectedListings} collected`
+              : 'Partner claims & pickups'}
+          </span>
+        </div>
       </section>
 
-      {/* Module Directory */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
+      {/* Asymmetric Body: Recent Item Ledger + Quick Workflow Directory */}
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+        {/* Left: Recent Activity Ledger */}
+        <div className="flex flex-col border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
+            <h2 className="text-sm font-semibold text-foreground">Recent Facility Ledger</h2>
+            <Button render={<Link href="/ops" />} variant="link" size="xs" className="h-auto p-0">
+              Full Operations
+              <ArrowUpRight className="size-3.5" />
+            </Button>
+          </div>
+
+          {recentItems.length === 0 ? (
+            <div className="flex flex-col items-start gap-3 p-6 text-sm text-muted-foreground">
+              <p>
+                {ctx.authenticated
+                  ? 'No scanned items recorded yet for this organization.'
+                  : 'Sign in or try the bundled sample scans in AI Scanner to inspect detection and rule workflows.'}
+              </p>
+              <Button render={<Link href="/scan" />} variant="outline" size="sm">
+                Open AI Scanner
+              </Button>
+            </div>
+          ) : (
+            <div className="divide-y divide-border">
+              {recentItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-foreground">{item.title}</p>
+                    <p className="truncate font-mono text-xs text-muted-foreground">
+                      {item.materialKey} · {item.locationName}
+                    </p>
+                  </div>
+                  <Badge
+                    variant={item.currentStatus === 'recovered' ? 'lime' : 'outline'}
+                    className="shrink-0 font-mono"
+                  >
+                    {item.currentStatus}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Workflow Launchpad & Environment */}
+        <div className="flex flex-col gap-4">
+          <div className="grid divide-y divide-border border border-border bg-card">
+            <Link
+              href="/scan"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+            >
+              <div className="flex items-center gap-3">
                 <ScanLine className="size-4 text-primary" />
-                <span>AI Waste Intelligence</span>
-              </CardTitle>
-              <Badge variant="secondary">Phase 2 Active</Badge>
-            </div>
-            <CardDescription>
-              Photo upload, Gemini Vision structured identification, and deterministic local rules.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button render={<Link href="/scan" />} variant="outline" size="sm" className="w-full justify-between">
-              <span>Open /scan</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </CardFooter>
-        </Card>
+                <div>
+                  <p className="text-sm font-medium text-foreground">AI Waste Scanner</p>
+                  <p className="text-xs text-muted-foreground">
+                    Detect objects, bounding boxes &amp; local rules
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="size-4 text-muted-foreground" />
+            </Link>
 
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
+            <Link
+              href="/reloop"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+            >
+              <div className="flex items-center gap-3">
                 <Recycle className="size-4 text-primary" />
-                <span>ReLoop Recovery Market</span>
-              </CardTitle>
-              <Badge variant="secondary">Phase 3 Active</Badge>
-            </div>
-            <CardDescription>
-              Reuse, repair, donate, and e-waste partner pickup workflows backed by immutable status events.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button render={<Link href="/reloop" />} variant="outline" size="sm" className="w-full justify-between">
-              <span>Open /reloop</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </CardFooter>
-        </Card>
+                <div>
+                  <p className="text-sm font-medium text-foreground">ReLoop Marketplace</p>
+                  <p className="text-xs text-muted-foreground">
+                    Claim, collect &amp; verify circular handovers
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="size-4 text-muted-foreground" />
+            </Link>
 
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
+            <Link
+              href="/ops"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+            >
+              <div className="flex items-center gap-3">
                 <BarChart3 className="size-4 text-primary" />
-                <span>Waste Operations</span>
-              </CardTitle>
-              <Badge variant="secondary">Phase 4 Active</Badge>
-            </div>
-            <CardDescription>
-              Building-level contamination tracking, partner scheduling, and computed recovery metrics.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button render={<Link href="/ops" />} variant="outline" size="sm" className="w-full justify-between">
-              <span>Open /ops</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </CardFooter>
-        </Card>
+                <div>
+                  <p className="text-sm font-medium text-foreground">Waste Operations</p>
+                  <p className="text-xs text-muted-foreground">
+                    Contamination analytics, CSV exports &amp; admin
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="size-4 text-muted-foreground" />
+            </Link>
 
-        <Card className="flex flex-col justify-between">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center gap-2 text-base">
+            <Link
+              href="/settings"
+              className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+            >
+              <div className="flex items-center gap-3">
                 <Settings className="size-4 text-primary" />
-                <span>Account &amp; Organization Settings</span>
-              </CardTitle>
-              <Badge variant="secondary">Phase 1 Active</Badge>
-            </div>
-            <CardDescription>
-              Manage profile display name, verify active organization roles, and add facility locations.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter>
-            <Button render={<Link href="/settings" />} variant="outline" size="sm" className="w-full justify-between">
-              <span>Open /settings</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-          </CardFooter>
-        </Card>
+                <div>
+                  <p className="text-sm font-medium text-foreground">Workspace Settings</p>
+                  <p className="text-xs text-muted-foreground">
+                    Profile, memberships &amp; facility locations
+                  </p>
+                </div>
+              </div>
+              <ArrowUpRight className="size-4 text-muted-foreground" />
+            </Link>
+          </div>
+
+          <div className="flex items-center justify-between border border-border bg-[var(--surface-sunken)]/60 px-4 py-3 font-mono text-xs text-muted-foreground">
+            <span>Locations: {ctx.locations.length}</span>
+            <span>Gemini: {status.geminiConfigured ? status.geminiModel : 'Unconfigured'}</span>
+          </div>
+        </div>
       </section>
     </div>
   );
@@ -210,7 +284,7 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-48 rounded-lg border bg-card" />}>
+      <Suspense fallback={<div className="h-48 border border-border bg-card" />}>
         <DashboardContent />
       </Suspense>
     </WorkspaceLayout>

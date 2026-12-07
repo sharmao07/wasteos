@@ -30,11 +30,11 @@ import {
 import type { Membership, Profile } from '@/lib/types';
 
 const WORKSPACE_NAV = [
-  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
-  { href: '/scan', label: 'AI Scanner', icon: ScanLine, phase: 'Active' },
-  { href: '/reloop', label: 'ReLoop Market', icon: Recycle, phase: 'Active' },
-  { href: '/ops', label: 'Operations', icon: BarChart3, phase: 'Active' },
-  { href: '/settings', label: 'Settings', icon: Settings, phase: 'Active' },
+  { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
+  { href: '/scan', label: 'AI Scanner', icon: ScanLine },
+  { href: '/reloop', label: 'ReLoop Market', icon: Recycle },
+  { href: '/ops', label: 'Operations', icon: BarChart3 },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 interface AppShellProps {
@@ -86,12 +86,12 @@ export function AppShell({
     <div className="flex h-full flex-col justify-between gap-6 p-4">
       <div className="flex flex-col gap-6">
         <Link href="/" className="flex items-center gap-2.5 px-2 font-semibold tracking-tight text-foreground">
-          <span className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
+          <span className="grid size-8 place-items-center rounded-sm bg-primary text-[var(--acid-lime)]">
             <Recycle className="size-4" />
           </span>
           <div className="flex flex-col">
             <span className="text-sm leading-none">WasteOS</span>
-            <span className="text-[11px] font-normal text-muted-foreground">Circular Platform</span>
+            <span className="font-mono text-[10px] font-normal text-muted-foreground">Circular Ledger</span>
           </div>
         </Link>
 
@@ -105,26 +105,16 @@ export function AppShell({
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  'flex items-center justify-between rounded-md px-3 py-2 text-sm transition-colors',
+                  'flex items-center justify-between rounded-sm border-l-2 px-3 py-2 text-sm transition-colors duration-150',
                   active
-                    ? 'bg-primary text-primary-foreground font-medium'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                    ? 'border-[var(--acid-lime)] bg-primary font-medium text-primary-foreground'
+                    : 'border-transparent text-muted-foreground hover:bg-card/80 hover:text-foreground'
                 )}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="size-4" />
                   <span>{item.label}</span>
                 </span>
-                {item.phase !== 'Active' && (
-                  <span
-                    className={cn(
-                      'rounded px-1.5 py-0.5 text-[10px] font-medium',
-                      active ? 'bg-primary-foreground/15 text-primary-foreground' : 'bg-muted text-muted-foreground'
-                    )}
-                  >
-                    {item.phase}
-                  </span>
-                )}
               </Link>
             );
           })}

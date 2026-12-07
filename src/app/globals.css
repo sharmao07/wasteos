@@ -1,4 +1,4 @@
-/* WasteOS Warm-Neutral & Deep Forest-Green Design System */
+/* WasteOS Editorial Climate-Tech Design System */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -33,42 +33,52 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.3);
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 1.5);
 }
 
 :root {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --background: #f7f6f2;
-  --foreground: #18231d;
-  --card: #ffffff;
-  --card-foreground: #18231d;
-  --popover: #ffffff;
-  --popover-foreground: #18231d;
-  --primary: #14532d;
-  --primary-foreground: #ffffff;
-  --secondary: #edf2ed;
-  --secondary-foreground: #183625;
-  --muted: #f0efe9;
-  --muted-foreground: #54635b;
-  --accent: #e6efe8;
-  --accent-foreground: #14532d;
-  --destructive: #b91c1c;
-  --border: #e1e2da;
-  --input: #d6d9cf;
-  --ring: #14532d;
-  --sidebar: #f2f1ec;
-  --sidebar-foreground: #18231d;
-  --sidebar-border: #e1e2da;
-  --chart-1: #14532d;
-  --chart-2: #15803d;
-  --chart-3: #b45309;
-  --chart-4: #475569;
-  --chart-5: #0f766e;
-  --radius: 0.5rem;
+  --font-sans: "Inter", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-geist-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --background: #f4f2ec;
+  --foreground: #121b15;
+  --card: #fbfaf6;
+  --card-foreground: #121b15;
+  --surface-sunken: #eae6dc;
+  --popover: #fbfaf6;
+  --popover-foreground: #121b15;
+  --primary: #0f3d24;
+  --primary-foreground: #f8faf5;
+  --acid-lime: #b7f34c;
+  --acid-lime-ink: #11240a;
+  --secondary: #e7ebe3;
+  --secondary-foreground: #143623;
+  --muted: #ece8de;
+  --muted-foreground: #505d54;
+  --accent: #e1eadc;
+  --accent-foreground: #0f3d24;
+  --destructive: #991b1b;
+  --border: #d7d3c7;
+  --input: #cbc6b8;
+  --ring: #0f3d24;
+  --sidebar: #ece9e0;
+  --sidebar-foreground: #121b15;
+  --sidebar-border: #d7d3c7;
+  --chart-1: #0f3d24;
+  --chart-2: #2e6f40;
+  --chart-3: #8a5a2b;
+  --chart-4: #2c5e73;
+  --chart-5: #b45309;
+  --mat-plastic: #2c5e73;
+  --mat-paper: #8a5a2b;
+  --mat-ewaste: #b45309;
+  --mat-organic: #2e6f40;
+  --mat-glass: #0f766e;
+  --mat-metal: #475569;
+  --mat-hazard: #991b1b;
+  --radius: 0.25rem;
 }
 
 @layer base {
@@ -77,6 +87,7 @@
     overflow-x: clip;
     background-color: var(--background);
     color: var(--foreground);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   * {
@@ -87,6 +98,17 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(18, 27, 21, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 27, 21, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

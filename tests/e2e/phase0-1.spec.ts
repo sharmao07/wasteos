@@ -105,6 +105,6 @@ test.describe('WasteOS Phase 0 & Phase 1 verification', () => {
     await scanNavLink.click();
 
     await expect(page).toHaveURL(/\/scan$/);
-    await expect(page.locator('main').getByText(/Phase 2/i).first()).toBeVisible();
+    await expect(page.locator('main').getByRole('heading', { name: /AI Waste Intelligence/i })).toBeVisible();
   });
 });

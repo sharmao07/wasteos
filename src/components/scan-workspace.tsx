@@ -377,13 +377,12 @@ export function ScanWorkspace({
   return (
     <div className="flex flex-col gap-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               AI Waste Intelligence
             </h1>
-            <Badge variant="secondary">Phase 2 Active</Badge>
             <Badge variant="outline" className="font-mono text-xs">
               {geminiModel}
             </Badge>
@@ -394,7 +393,7 @@ export function ScanWorkspace({
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <Badge variant={geminiConfigured ? 'default' : 'outline'}>
+          <Badge variant={geminiConfigured ? 'lime' : 'outline'} className="font-mono">
             {geminiConfigured ? 'Gemini API Ready' : 'GEMINI_API_KEY Missing'}
           </Badge>
         </div>

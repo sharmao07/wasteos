@@ -13,8 +13,8 @@ async function SettingsContent() {
   if (!ctx.authenticated || !ctx.profile) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        <div className="flex flex-col gap-1 border-b border-border pb-4">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Account &amp; Organization Settings
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -27,7 +27,7 @@ async function SettingsContent() {
           <AlertTitle>Sign in required</AlertTitle>
           <AlertDescription className="flex flex-wrap items-center justify-between gap-3 pt-1">
             <span>Sign in via Supabase Auth on /login to manage your profile and workspace locations.</span>
-            <Button render={<Link href="/login" />} size="sm">
+            <Button render={<Link href="/login" />} variant="acid" size="sm">
               Sign in
             </Button>
           </AlertDescription>
@@ -38,8 +38,8 @@ async function SettingsContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+      <div className="flex flex-col gap-1 border-b border-border pb-4">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           Account &amp; Organization Settings
         </h1>
         <p className="text-sm text-muted-foreground">

@@ -1,166 +1,162 @@
 import Link from 'next/link';
-import { ArrowRight, BarChart3, BookCheck, Lock, Recycle, ScanLine, ShieldCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { ArrowRight, Recycle } from 'lucide-react';
+import { LandingLifecycleDemo } from '@/components/landing-lifecycle-demo';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 
 const PILLARS = [
   {
+    index: '01',
     title: 'AI Waste Intelligence',
-    phase: 'Phase 2',
-    icon: ScanLine,
+    route: '/scan',
+    cta: 'Open Scanner',
     description:
-      'Identify items and materials from photos, check local facility rules, flag contamination, and ask for review when confidence is low.',
+      'Multi-object vision detection extracts materials, contamination flags, and normalized bounding boxes—then hands off to your facility’s deterministic TypeScript rules engine.',
   },
   {
+    index: '02',
     title: 'ReLoop Recovery',
-    phase: 'Phase 3',
-    icon: Recycle,
+    route: '/reloop',
+    cta: 'Browse Marketplace',
     description:
-      'Prioritize reuse, repair, donation, and certified e-waste recovery over disposal with partner claiming and handover trails.',
+      'Route reusable furniture, electronics, and clean packaging to vetted partners with atomic claim locks, pickup coordination, and mandatory evidence verification.',
   },
   {
+    index: '03',
     title: 'Waste Operations',
-    phase: 'Phase 4',
-    icon: BarChart3,
+    route: '/ops',
+    cta: 'View Operations',
     description:
-      'Give campuses, apartment communities, and businesses building-level contamination insights and verified diversion reporting.',
+      'Track contamination drivers, building-level performance, and verified kilograms diverted—excluding synthetic test records and unsupported CO₂ guesses.',
   },
 ];
 
-const LIFECYCLE_STEPS = ['scanned', 'listed', 'claimed', 'collected', 'recovered'];
-
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      {/* Public Top Navigation */}
-      <header className="border-b bg-card">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
-            <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      {/* Editorial Header */}
+      <header className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-xs">
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
+            <span className="grid size-7 place-items-center rounded-sm bg-primary text-[var(--acid-lime)]">
               <Recycle className="size-4" />
             </span>
-            <span>WasteOS</span>
+            <span className="text-base">WasteOS</span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <Button render={<Link href="/scan" />} variant="ghost" size="sm" className="hidden sm:inline-flex">
+              Scanner
+            </Button>
+            <Button render={<Link href="/reloop" />} variant="ghost" size="sm" className="hidden sm:inline-flex">
+              ReLoop
+            </Button>
             <Button render={<Link href="/dashboard" />} variant="ghost" size="sm">
               Workspace
             </Button>
-            <Button render={<Link href="/login" />} size="sm">
+            <Button render={<Link href="/login" />} variant="acid" size="sm">
               Sign in
             </Button>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-12 px-4 py-12 sm:px-6 sm:py-16">
-        {/* Hero */}
-        <section className="flex flex-col gap-5 rounded-xl border bg-card p-6 sm:p-10">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">Software-only waste operating system</Badge>
-            <Badge variant="outline">Phase 0 and Phase 1 Foundation</Badge>
-          </div>
+      <main className="flex-1">
+        {/* Asymmetric Hero Band */}
+        <section className="bg-editorial-grid border-b border-border">
+          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12">
+            <div className="flex min-w-0 flex-col gap-6">
+              <div className="inline-flex w-fit items-center gap-2 border border-border bg-card px-2.5 py-1 font-mono text-xs text-muted-foreground">
+                <span className="size-2 bg-[var(--acid-lime)] ring-1 ring-primary/40" />
+                <span>Software-only circular waste ledger</span>
+              </div>
 
-          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.12]">
-            Identify. Decide. Recover. Measure.
-          </h1>
+              <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.06]">
+                Identify. Decide. Recover. Measure.
+              </h1>
 
-          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-            WasteOS connects material identification, local disposal rules, circular reuse and e-waste
-            recovery, and facility waste operations on one shared audit ledger—so organizations only
-            count waste as recovered once handover is verified.
-          </p>
+              <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+                WasteOS pairs vision-based material detection with deterministic facility rules and an
+                auditable ReLoop recovery ledger—so organizations only count waste as diverted once
+                handover is verified.
+              </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Button render={<Link href="/login" />} size="lg">
-              <span>Sign in to workspace</span>
-              <ArrowRight data-icon="inline-end" />
-            </Button>
-            <Button render={<Link href="/dashboard" />} variant="outline" size="lg">
-              Open Overview
-            </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button render={<Link href="/login" />} variant="acid" size="lg">
+                  <span>Sign in to workspace</span>
+                  <ArrowRight className="size-4" />
+                </Button>
+                <Button render={<Link href="/scan" />} variant="outline" size="lg" className="bg-card">
+                  Try Sample Scanner
+                </Button>
+              </div>
+            </div>
+
+            <div className="min-w-0">
+              <LandingLifecycleDemo />
+            </div>
           </div>
         </section>
 
-        {/* Three Connected Experiences */}
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-semibold tracking-tight text-foreground">
-              Three connected experiences on one item record
+        {/* Three Connected Systems */}
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+          <div className="mb-8 flex flex-col justify-between gap-2 border-b border-border pb-4 sm:flex-row sm:items-end">
+            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+              One item record across three workflows
             </h2>
-            <p className="text-sm text-muted-foreground">
-              Built for campuses, apartment communities, offices, and recovery operators without hardware dependencies.
+            <p className="font-mono text-xs text-muted-foreground">
+              RLS-isolated · Hardware-free · Evidence-verified
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {PILLARS.map((pillar) => {
-              const Icon = pillar.icon;
-              return (
-                <Card key={pillar.title}>
-                  <CardHeader>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="grid size-8 place-items-center rounded-md bg-secondary text-primary">
-                        <Icon className="size-4" />
-                      </span>
-                      <Badge variant="outline">{pillar.phase}</Badge>
-                    </div>
-                    <CardTitle className="pt-2 text-base">{pillar.title}</CardTitle>
-                    <CardDescription>{pillar.description}</CardDescription>
-                  </CardHeader>
-                </Card>
-              );
-            })}
+          <div className="grid divide-y divide-border border border-border bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
+            {PILLARS.map((pillar) => (
+              <div key={pillar.index} className="flex flex-col justify-between gap-6 p-6">
+                <div className="flex flex-col gap-3">
+                  <span className="font-mono text-xs text-muted-foreground">{pillar.index}</span>
+                  <h3 className="text-lg font-semibold tracking-tight text-foreground">
+                    {pillar.title}
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {pillar.description}
+                  </p>
+                </div>
+                <Button
+                  render={<Link href={pillar.route} />}
+                  variant="outline"
+                  size="sm"
+                  className="w-fit"
+                >
+                  {pillar.cta}
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              </div>
+            ))}
           </div>
         </section>
-
-        <Separator />
-
-        {/* Lifecycle & Security Architecture Summary */}
-        <section className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <BookCheck className="size-4 text-primary" />
-                <span>Verified Recovery Lifecycle</span>
-              </CardTitle>
-              <CardDescription>
-                Append-only status events track every transition rather than counting recommendations as proof.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center gap-2">
-              {LIFECYCLE_STEPS.map((step, index) => (
-                <div key={step} className="flex items-center gap-2">
-                  <Badge variant={step === 'recovered' ? 'default' : 'secondary'} className="font-mono text-xs">
-                    {step}
-                  </Badge>
-                  {index < LIFECYCLE_STEPS.length - 1 && (
-                    <ArrowRight className="size-3.5 text-muted-foreground" />
-                  )}
-                </div>
-              ))}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Lock className="size-4 text-primary" />
-                <span>Multi-Tenant Security & RLS</span>
-              </CardTitle>
-              <CardDescription>
-                Supabase Row Level Security isolates organization records and blocks self-promotion to admin roles.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center gap-2 text-sm text-muted-foreground">
-              <ShieldCheck className="size-4 shrink-0 text-primary" />
-              <span>8 core PostgreSQL tables with immutable status audit events.</span>
-            </CardContent>
-          </Card>
-        </section>
       </main>
+
+      <footer className="border-t border-border bg-[var(--surface-sunken)]/50">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:px-6">
+          <span className="font-mono">WasteOS · Circular Recovery & Facility Operations</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/dashboard" className="hover:text-foreground">
+              Overview
+            </Link>
+            <Link href="/scan" className="hover:text-foreground">
+              Scanner
+            </Link>
+            <Link href="/reloop" className="hover:text-foreground">
+              ReLoop
+            </Link>
+            <Link href="/ops" className="hover:text-foreground">
+              Operations
+            </Link>
+            <Link href="/settings" className="hover:text-foreground">
+              Settings
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

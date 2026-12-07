@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Recycle } from 'lucide-react';
+import { Recycle, ShieldCheck } from 'lucide-react';
 import { LoginForm } from '@/components/login-form';
 import { Button } from '@/components/ui/button';
 import { getIntegrationStatus } from '@/lib/env';
@@ -8,11 +8,11 @@ export default function LoginPage() {
   const status = getIntegrationStatus();
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <header className="border-b bg-card">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <header className="border-b border-border bg-card">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight text-foreground">
-            <span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
+          <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-foreground">
+            <span className="grid size-7 place-items-center rounded-sm bg-primary text-[var(--acid-lime)]">
               <Recycle className="size-4" />
             </span>
             <span>WasteOS</span>
@@ -23,17 +23,31 @@ export default function LoginPage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Sign in to WasteOS
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Access organization workspaces, facility disposal rules, and recovery records.
-          </p>
-        </div>
+      <main className="bg-editorial-grid flex-1">
+        <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:py-14">
+          <div className="flex flex-col gap-5 border border-border bg-card p-6">
+            <div className="inline-flex w-fit items-center gap-2 font-mono text-xs text-muted-foreground">
+              <ShieldCheck className="size-4 text-primary" />
+              <span>Workspace Authentication</span>
+            </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Sign in to WasteOS
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Access your organization&apos;s facility disposal rules, AI waste scanner, ReLoop
+              recovery marketplace, and operations audit exports.
+            </p>
+            <div className="flex flex-col gap-2 border-t border-border pt-4 font-mono text-xs text-muted-foreground">
+              <span>• Cookie-verified @supabase/ssr session</span>
+              <span>• Organization-isolated PostgreSQL RLS</span>
+              <span>• Append-only verified recovery ledger</span>
+            </div>
+          </div>
 
-        <LoginForm status={status} />
+          <div className="min-w-0">
+            <LoginForm status={status} />
+          </div>
+        </div>
       </main>
     </div>
   );

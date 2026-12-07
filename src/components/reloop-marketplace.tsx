@@ -137,15 +137,14 @@ export function ReloopMarketplace({
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               ReLoop Recovery Marketplace
             </h1>
-            <Badge variant="secondary">Phase 3 Active</Badge>
             {userRole && (
-              <Badge variant="outline" className="font-mono text-xs">
+              <Badge variant="lime" className="font-mono text-xs">
                 {userRole}
               </Badge>
             )}
@@ -155,7 +154,7 @@ export function ReloopMarketplace({
           </p>
         </div>
 
-        <Button render={<Link href="/reloop/create" />} disabled={!authenticated}>
+        <Button render={<Link href="/reloop/create" />} variant="acid" disabled={!authenticated}>
           <Plus className="size-4" />
           <span>Create Recovery Listing</span>
         </Button>
