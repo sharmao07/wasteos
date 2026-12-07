@@ -1,0 +1,455 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  ClipboardCheck,
+  Lock,
+  MapPin,
+  PackageCheck,
+  Plus,
+  Recycle,
+  Search,
+  ShieldCheck,
+  Truck,
+} from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { canVerifyRecovery, computeReloopMetrics } from '@/lib/lifecycle';
+import type {
+  FacilityLocation,
+  ListingStatus,
+  MarketplaceListing,
+  MemberRole,
+  Organization,
+} from '@/lib/types';
+
+interface ReloopMarketplaceProps {
+  authenticated: boolean;
+  userId: string | null;
+  userRole: MemberRole | null;
+  activeOrganization: Organization | null;
+  locations: FacilityLocation[];
+  initialListings: MarketplaceListing[];
+}
+
+function statusBadge(status: ListingStatus) {
+  switch (status) {
+    case 'listed':
+      return { label: 'Open (Listed)', variant: 'outline' as const };
+    case 'claimed':
+      return { label: 'Claimed', variant: 'secondary' as const };
+    case 'collected':
+      return { label: 'Collected (Unverified)', variant: 'secondary' as const };
+    case 'recovered':
+      return { label: 'Verified Recovered', variant: 'default' as const };
+    case 'unavailable':
+      return { label: 'Unavailable', variant: 'destructive' as const };
+  }
+}
+
+export function ReloopMarketplace({
+  authenticated,
+  userId,
+  userRole,
+  activeOrganization,
+  locations,
+  initialListings,
+}: ReloopMarketplaceProps) {
+  const router = useRouter();
+  const [listings, setListings] = useState<MarketplaceListing[]>(initialListings);
+  const [scope, setScope] = useState<'all' | 'mine' | 'claims'>('all');
+  const [routeFilter, setRouteFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [locationFilter, setLocationFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [confirmClaimId, setConfirmClaimId] = useState<string | null>(null);
+  const [claimingId, setClaimingId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const isPartnerOrAdmin = userRole ? canVerifyRecovery(userRole) : false;
+
+  const orgMetrics = useMemo(() => {
+    const orgScoped = activeOrganization
+      ? listings.filter((l) => l.orgId === activeOrganization.id)
+      : listings;
+    return computeReloopMetrics(orgScoped);
+  }, [listings, activeOrganization]);
+
+  const filteredListings = useMemo(() => {
+    return listings.filter((l) => {
+      if (scope === 'mine' && l.createdBy !== userId) return false;
+      if (scope === 'claims' && l.claimedBy !== userId) return false;
+      if (routeFilter !== 'all' && l.routeType !== routeFilter) return false;
+      if (categoryFilter !== 'all' && l.finalCategory !== categoryFilter) return false;
+      if (statusFilter !== 'all' && l.status !== statusFilter) return false;
+      if (locationFilter !== 'all' && l.pickupLocationId !== locationFilter) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        const hay = `${l.title} ${l.materialKey} ${l.orgName} ${l.description ?? ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [listings, scope, userId, routeFilter, categoryFilter, statusFilter, locationFilter, search]);
+
+  async function handleClaimListing(listingId: string) {
+    setErrorMsg(null);
+    setClaimingId(listingId);
+    try {
+      const res = await fetch(`/api/reloop/listings/${listingId}/claim`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error ?? 'Failed to claim listing.');
+        return;
+      }
+      setConfirmClaimId(null);
+      const refreshRes = await fetch('/api/reloop/listings');
+      if (refreshRes.ok) {
+        const refreshData = await refreshRes.json();
+        setListings(refreshData.listings ?? []);
+      }
+      router.refresh();
+    } catch {
+      setErrorMsg('Network error while claiming listing.');
+    } finally {
+      setClaimingId(null);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              ReLoop Recovery Marketplace
+            </h1>
+            <Badge variant="secondary">Phase 3 Active</Badge>
+            {userRole && (
+              <Badge variant="outline" className="font-mono text-xs">
+                {userRole}
+              </Badge>
+            )}
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Route eligible scanned items through reuse, repair, donation, resale, or certified recycling with verified handover weight.
+          </p>
+        </div>
+
+        <Button render={<Link href="/reloop/create" />} disabled={!authenticated}>
+          <Plus className="size-4" />
+          <span>Create Recovery Listing</span>
+        </Button>
+      </div>
+
+      {!authenticated && (
+        <Alert>
+          <Lock className="size-4" />
+          <AlertTitle>Sign in to access ReLoop listings</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span>
+              Marketplace listings, partner claims, and recovery verification are scoped by Supabase Auth and organization RLS.
+            </span>
+            <Button render={<Link href="/login" />} size="sm">
+              Sign in
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {errorMsg && (
+        <Alert variant="destructive" data-testid="reloop-error-alert">
+          <AlertCircle className="size-4" />
+          <AlertTitle>Action could not be completed</AlertTitle>
+          <AlertDescription>{errorMsg}</AlertDescription>
+        </Alert>
+      )}
+
+      {/* Impact & Pipeline Metrics (Strictly Separating Pending vs Verified) */}
+      {authenticated && (
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Open / Pending Listings</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
+                <Recycle className="size-5 text-primary" />
+                <span>{orgMetrics.openListings}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              {orgMetrics.totalListings} total created in {activeOrganization?.name ?? 'workspace'} (not yet recovered)
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Claimed &amp; In Collection</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
+                <Truck className="size-5 text-amber-700" />
+                <span>{orgMetrics.claimedListings + orgMetrics.collectedListings}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              {orgMetrics.claimedListings} claimed • {orgMetrics.collectedListings} collected (pending evidence)
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Verified Recovered Items</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
+                <CheckCircle2 className="size-5 text-emerald-700" />
+                <span>{orgMetrics.verifiedRecoveredCount}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-xs text-muted-foreground">
+              Backed by weight &amp; evidence-verified status events
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription>Verified Weight Recovered</CardDescription>
+              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
+                <ShieldCheck className="size-5 text-emerald-700" />
+                <span>{orgMetrics.verifiedDivertedKg.toFixed(2)} kg</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-wrap gap-1 text-[11px] text-muted-foreground">
+              {(['reuse', 'repair', 'donate', 'resale', 'recycle'] as const).map((r) => (
+                <Badge key={r} variant="outline" className="text-[10px]">
+                  {r}: {orgMetrics.routeBreakdown[r]}
+                </Badge>
+              ))}
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      {/* Marketplace Views & Filters */}
+      {authenticated && (
+        <Card>
+          <CardHeader className="gap-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <Tabs value={scope} onValueChange={(v) => setScope((v as 'all' | 'mine' | 'claims') || 'all')}>
+                <TabsList>
+                  <TabsTrigger value="all">Marketplace</TabsTrigger>
+                  <TabsTrigger value="mine">My Listings</TabsTrigger>
+                  <TabsTrigger value="claims">My Collections</TabsTrigger>
+                </TabsList>
+              </Tabs>
+
+              <div className="relative w-full md:w-64">
+                <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search title, material, org..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="pl-8 text-xs"
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Select value={routeFilter} onValueChange={(v) => setRouteFilter(v ?? 'all')}>
+                <SelectTrigger className="h-9 text-xs">
+                  <SelectValue placeholder="Filter by route" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All routes</SelectItem>
+                    <SelectItem value="reuse">Reuse</SelectItem>
+                    <SelectItem value="repair">Repair</SelectItem>
+                    <SelectItem value="donate">Donation</SelectItem>
+                    <SelectItem value="resale">Resale</SelectItem>
+                    <SelectItem value="recycle">Recycling</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={categoryFilter} onValueChange={(v) => setCategoryFilter(v ?? 'all')}>
+                <SelectTrigger className="h-9 text-xs">
+                  <SelectValue placeholder="Filter by category" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All categories</SelectItem>
+                    <SelectItem value="e_waste">E-Waste</SelectItem>
+                    <SelectItem value="reusable_donatable">Reusable / Donatable</SelectItem>
+                    <SelectItem value="recyclable">Recyclable</SelectItem>
+                    <SelectItem value="organic_compost">Organic / Compost</SelectItem>
+                    <SelectItem value="general_waste">General Waste</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v ?? 'all')}>
+                <SelectTrigger className="h-9 text-xs">
+                  <SelectValue placeholder="Filter by status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All statuses</SelectItem>
+                    <SelectItem value="listed">Open (Listed)</SelectItem>
+                    <SelectItem value="claimed">Claimed</SelectItem>
+                    <SelectItem value="collected">Collected</SelectItem>
+                    <SelectItem value="recovered">Verified Recovered</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+
+              <Select value={locationFilter} onValueChange={(v) => setLocationFilter(v ?? 'all')}>
+                <SelectTrigger className="h-9 text-xs">
+                  <SelectValue placeholder="Filter by location" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="all">All locations</SelectItem>
+                    {locations.map((loc) => (
+                      <SelectItem key={loc.id} value={loc.id}>
+                        {loc.name} ({loc.buildingCode})
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+
+          <CardContent>
+            {filteredListings.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center">
+                <PackageCheck className="size-8 text-muted-foreground" />
+                <p className="text-sm font-medium text-foreground">No recovery listings match these filters</p>
+                <p className="max-w-md text-xs text-muted-foreground">
+                  Scan an eligible item on /scan first, then publish it to ReLoop so recovery partners can claim and verify it.
+                </p>
+                <Button render={<Link href="/reloop/create" />} variant="outline" size="sm" className="mt-1">
+                  Create Listing from Scan
+                </Button>
+              </div>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2">
+                {filteredListings.map((listing) => {
+                  const badge = statusBadge(listing.status);
+                  const isOwnOrg = activeOrganization?.id === listing.orgId;
+                  const canClaimThis =
+                    listing.status === 'listed' &&
+                    isPartnerOrAdmin &&
+                    (isOwnOrg || listing.isCrossOrgOpen);
+
+                  return (
+                    <Card key={listing.id} data-testid={`listing-card-${listing.id}`} className="flex flex-col justify-between">
+                      <CardHeader className="pb-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant={badge.variant}>{badge.label}</Badge>
+                            <Badge variant="outline" className="font-mono text-[11px] uppercase">
+                              {listing.routeType}
+                            </Badge>
+                            {listing.isCrossOrgOpen && (
+                              <Badge variant="secondary" className="text-[10px]">
+                                Partner Network Open
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-muted-foreground tabular-nums">
+                            Qty {listing.quantity}
+                          </span>
+                        </div>
+                        <CardTitle className="pt-1 text-base">{listing.title}</CardTitle>
+                        <CardDescription className="text-xs">
+                          {listing.orgName} ({listing.orgRegion}) • {listing.materialKey}
+                        </CardDescription>
+                      </CardHeader>
+
+                      <CardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
+                        {listing.description && (
+                          <p className="line-clamp-2 text-foreground">{listing.description}</p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="flex items-center gap-1">
+                            <MapPin className="size-3.5" />
+                            <span>
+                              {listing.pickupLocationName
+                                ? `${listing.pickupLocationName} (${listing.pickupBuildingCode})`
+                                : 'Exact pickup address shared after claim'}
+                            </span>
+                          </span>
+                          <span className="tabular-nums">
+                            {listing.status === 'recovered' && listing.verifiedWeightKg
+                              ? `Verified: ${listing.verifiedWeightKg.toFixed(2)} kg`
+                              : `Est: ${listing.estimatedWeightKg.toFixed(2)} kg`}
+                          </span>
+                        </div>
+                      </CardContent>
+
+                      <CardFooter className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                        <Button render={<Link href={`/reloop/${listing.id}`} />} variant="outline" size="xs">
+                          <span>View details &amp; timeline</span>
+                          <ArrowRight data-icon="inline-end" />
+                        </Button>
+
+                        {canClaimThis &&
+                          (confirmClaimId === listing.id ? (
+                            <div className="flex items-center gap-1.5">
+                              <Button
+                                type="button"
+                                size="xs"
+                                disabled={claimingId === listing.id}
+                                onClick={() => handleClaimListing(listing.id)}
+                                data-testid={`confirm-claim-${listing.id}`}
+                              >
+                                <ClipboardCheck className="size-3.5" />
+                                <span>{claimingId === listing.id ? 'Claiming...' : 'Confirm Claim'}</span>
+                              </Button>
+                              <Button
+                                type="button"
+                                size="xs"
+                                variant="ghost"
+                                onClick={() => setConfirmClaimId(null)}
+                              >
+                                Cancel
+                              </Button>
+                            </div>
+                          ) : (
+                            <Button
+                              type="button"
+                              size="xs"
+                              onClick={() => setConfirmClaimId(listing.id)}
+                              data-testid={`claim-btn-${listing.id}`}
+                            >
+                              Claim Listing
+                            </Button>
+                          ))}
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

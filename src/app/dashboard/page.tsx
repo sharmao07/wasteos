@@ -147,7 +147,7 @@ async function DashboardContent() {
                 <Recycle className="size-4 text-primary" />
                 <span>ReLoop Recovery Market</span>
               </CardTitle>
-              <Badge variant="outline">Phase 3 Placeholder</Badge>
+              <Badge variant="secondary">Phase 3 Active</Badge>
             </div>
             <CardDescription>
               Reuse, repair, donate, and e-waste partner pickup workflows backed by immutable status events.

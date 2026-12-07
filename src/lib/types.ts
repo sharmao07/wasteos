@@ -20,7 +20,7 @@ export type ItemStatus =
   | 'recovered'
   | 'flagged';
 
-export type RouteType = 'reuse' | 'repair' | 'donate' | 'recycle';
+export type RouteType = 'reuse' | 'repair' | 'donate' | 'resale' | 'recycle';
 
 export type ListingStatus = 'listed' | 'claimed' | 'collected' | 'recovered' | 'unavailable';
 
@@ -158,4 +158,47 @@ export interface DemoPersonaSpec {
   role: MemberRole;
   description: string;
   configured: boolean;
+}
+
+export interface MarketplaceListing {
+  id: string;
+  itemId: string;
+  orgId: string;
+  orgName: string;
+  orgRegion: string;
+  pickupLocationId: string | null;
+  pickupLocationName: string | null;
+  pickupBuildingCode: string | null;
+  routeType: RouteType;
+  title: string;
+  description: string | null;
+  itemCondition: string;
+  quantity: number;
+  conditionNotes: string | null;
+  pickupWindow: string | null;
+  status: ListingStatus;
+  isCrossOrgOpen: boolean;
+  createdBy: string | null;
+  claimedBy: string | null;
+  claimedOrgId: string | null;
+  materialKey: string;
+  finalCategory: WasteCategory;
+  estimatedWeightKg: number;
+  verifiedWeightKg: number | null;
+  evidencePath: string | null;
+  completionNotes: string | null;
+  claimedAt: string | null;
+  collectedAt: string | null;
+  recoveredAt: string | null;
+  createdAt: string;
+}
+
+export interface ReloopMetricsSummary {
+  totalListings: number;
+  openListings: number;
+  claimedListings: number;
+  collectedListings: number;
+  verifiedRecoveredCount: number;
+  verifiedDivertedKg: number;
+  routeBreakdown: Record<RouteType, number>;
 }

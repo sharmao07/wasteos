@@ -109,3 +109,42 @@ export function validateScanImageBytes(
     byteLength: bytes.byteLength,
   };
 }
+
+export function validateEvidenceFileBytes(
+  bytes: Uint8Array,
+  declaredMimeType?: string | null
+): { mimeType: SupportedImageMimeType | 'application/pdf'; ext: 'jpg' | 'png' | 'webp' | 'pdf' } {
+  if (!bytes || bytes.byteLength === 0) {
+    throw new ImageValidationError('Evidence file is empty.', 400);
+  }
+
+  if (bytes.byteLength > MAX_SCAN_IMAGE_BYTES) {
+    throw new ImageValidationError(
+      `Evidence file exceeds the ${(MAX_SCAN_IMAGE_BYTES / (1024 * 1024)).toFixed(0)} MB limit.`,
+      413
+    );
+  }
+
+  // PDF signature: "%PDF-"
+  const isPdf =
+    bytes.length >= 5 &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d;
+
+  const normalizedDeclared = declaredMimeType?.toLowerCase().trim() || null;
+  if (isPdf) {
+    if (normalizedDeclared && normalizedDeclared !== 'application/pdf') {
+      throw new ImageValidationError('Evidence MIME type does not match PDF signature.', 415);
+    }
+    return { mimeType: 'application/pdf', ext: 'pdf' };
+  }
+
+  const imageValidated = validateScanImageBytes(bytes, declaredMimeType);
+  return {
+    mimeType: imageValidated.mimeType,
+    ext: mimeToExtension(imageValidated.mimeType),
+  };
+}

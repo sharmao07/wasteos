@@ -1,4 +1,12 @@
-import type { ItemStatus, MemberRole, WasteItemRecord } from './types';
+import type {
+  ItemStatus,
+  MarketplaceListing,
+  MemberRole,
+  ReloopMetricsSummary,
+  RouteType,
+  WasteCategory,
+  WasteItemRecord,
+} from './types';
 
 const VALID_TRANSITIONS: Record<ItemStatus, readonly ItemStatus[]> = {
   scanned: ['disposed', 'listed', 'flagged'],
@@ -102,5 +110,75 @@ export function computeImpactSummary(items: WasteItemRecord[]): ComputedImpactSu
     verifiedRecoveredCount,
     verifiedDivertedKg: Number(verifiedDivertedKg.toFixed(3)),
     contaminatedItems,
+  };
+}
+
+export function isItemEligibleForReloop(
+  currentStatus: ItemStatus,
+  finalCategory: WasteCategory,
+  role: MemberRole
+): { eligible: boolean; reason?: string } {
+  if (finalCategory === 'hazardous') {
+    return { eligible: false, reason: 'Hazardous items cannot be listed on ReLoop.' };
+  }
+  if (currentStatus === 'flagged') {
+    if (canVerifyRecovery(role)) {
+      return { eligible: true };
+    }
+    return {
+      eligible: false,
+      reason: 'Flagged items require partner or admin review before marketplace listing.',
+    };
+  }
+  if (currentStatus !== 'scanned') {
+    return {
+      eligible: false,
+      reason: `Items in "${currentStatus}" status cannot be newly listed on ReLoop.`,
+    };
+  }
+  return { eligible: true };
+}
+
+export function computeReloopMetrics(listings: MarketplaceListing[]): ReloopMetricsSummary {
+  const routeBreakdown: Record<RouteType, number> = {
+    reuse: 0,
+    repair: 0,
+    donate: 0,
+    resale: 0,
+    recycle: 0,
+  };
+
+  let openListings = 0;
+  let claimedListings = 0;
+  let collectedListings = 0;
+  let verifiedRecoveredCount = 0;
+  let verifiedDivertedKg = 0;
+
+  for (const listing of listings) {
+    if (listing.routeType in routeBreakdown) {
+      routeBreakdown[listing.routeType] += 1;
+    }
+
+    if (listing.status === 'listed') openListings += 1;
+    else if (listing.status === 'claimed') claimedListings += 1;
+    else if (listing.status === 'collected') collectedListings += 1;
+    else if (
+      listing.status === 'recovered' &&
+      typeof listing.verifiedWeightKg === 'number' &&
+      listing.verifiedWeightKg > 0
+    ) {
+      verifiedRecoveredCount += 1;
+      verifiedDivertedKg += listing.verifiedWeightKg;
+    }
+  }
+
+  return {
+    totalListings: listings.length,
+    openListings,
+    claimedListings,
+    collectedListings,
+    verifiedRecoveredCount,
+    verifiedDivertedKg: Number(verifiedDivertedKg.toFixed(3)),
+    routeBreakdown,
   };
 }
