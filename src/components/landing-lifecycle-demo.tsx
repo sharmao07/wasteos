@@ -178,8 +178,8 @@ export function LandingLifecycleDemo() {
           {current.key === 'recovered' && <CheckCircle2 className="size-3.5 text-primary" />}
           <span>Append-only audit trail</span>
         </div>
-        <Button render={<Link href="/scan" />} variant="link" size="xs" className="h-auto p-0">
-          Launch Scanner
+        <Button render={<Link href="/demo" />} variant="link" size="xs" className="h-auto p-0">
+          Try Demo Sandbox
           <ArrowUpRight className="size-3.5" />
         </Button>
       </div>

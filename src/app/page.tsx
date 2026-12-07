@@ -44,13 +44,10 @@ export default function LandingPage() {
           </Link>
 
           <nav className="flex items-center gap-1 sm:gap-2">
-            <Button render={<Link href="/scan" />} variant="ghost" size="sm" className="hidden sm:inline-flex">
-              Scanner
+            <Button render={<Link href="/demo" />} variant="ghost" size="sm">
+              Try Demo
             </Button>
-            <Button render={<Link href="/reloop" />} variant="ghost" size="sm" className="hidden sm:inline-flex">
-              ReLoop
-            </Button>
-            <Button render={<Link href="/dashboard" />} variant="ghost" size="sm">
+            <Button render={<Link href="/dashboard" />} variant="ghost" size="sm" className="hidden sm:inline-flex">
               Workspace
             </Button>
             <Button render={<Link href="/login" />} variant="acid" size="sm">
@@ -81,12 +78,12 @@ export default function LandingPage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3">
-                <Button render={<Link href="/login" />} variant="acid" size="lg">
-                  <span>Sign in to workspace</span>
+                <Button render={<Link href="/demo" />} variant="acid" size="lg">
+                  <span>Try WasteOS</span>
                   <ArrowRight className="size-4" />
                 </Button>
-                <Button render={<Link href="/scan" />} variant="outline" size="lg" className="bg-card">
-                  Try Sample Scanner
+                <Button render={<Link href="/login" />} variant="outline" size="lg" className="bg-card">
+                  Sign in to workspace
                 </Button>
               </div>
             </div>

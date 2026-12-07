@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Phase 4 Waste Operations Console', () => {
-  test('enforces auth boundaries on /api/ops* and renders responsive /ops lock state', async ({
+  test('enforces auth boundaries on /api/ops* and redirects unauthenticated /ops', async ({
     page,
     request,
   }) => {
@@ -33,22 +33,7 @@ test.describe('Phase 4 Waste Operations Console', () => {
     });
     expect(orgRes.status()).toBe(401);
 
-    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/ops', { waitUntil: 'networkidle' });
-    await expect(
-      page.getByRole('heading', { name: /Waste Operations Console/i })
-    ).toBeVisible();
-    await expect(page.getByText('Sign in required')).toBeVisible();
-
-    const desktopOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-    );
-    expect(desktopOverflow).toBe(false);
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    const mobileOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-    );
-    expect(mobileOverflow).toBe(false);
+    await expect(page).toHaveURL(/\/login\?next=%2Fops/);
   });
 });

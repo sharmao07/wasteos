@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DEMO_PERSONA_SPECS } from '@/lib/demo-data';
 import type { IntegrationStatus } from '@/lib/env';
+import { createClient } from '@/lib/supabase/client';
 
 const LoginFormSchema = z.object({
   email: z.string().email('Enter a valid email address.'),
@@ -45,6 +46,34 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
     resolver: zodResolver(SignupFormSchema),
     defaultValues: { displayName: '', email: '', password: '' },
   });
+
+  async function onResetPassword() {
+    setServerError(null);
+    setServerInfo(null);
+    const email = loginForm.getValues('email').trim();
+    if (!email || !email.includes('@')) {
+      setServerError('Enter your account email above before requesting a password reset.');
+      return;
+    }
+    const supabase = createClient();
+    if (!supabase) {
+      setServerError('Supabase is not configured.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/login`,
+      });
+      if (error) {
+        setServerError(error.message);
+        return;
+      }
+      setServerInfo('If that email is registered, a password reset link has been sent.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   async function onLogin(values: LoginValues) {
     setServerError(null);
@@ -202,9 +231,20 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
                   </Field>
                 </FieldGroup>
 
-                <Button type="submit" disabled={submitting || !status.supabasePublicConfigured}>
-                  {submitting ? 'Signing in...' : 'Sign in'}
-                </Button>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Button type="submit" disabled={submitting || !status.supabasePublicConfigured}>
+                    {submitting ? 'Signing in...' : 'Sign in'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    disabled={submitting || !status.supabasePublicConfigured}
+                    onClick={onResetPassword}
+                  >
+                    Forgot password?
+                  </Button>
+                </div>
               </form>
             </TabsContent>
 
