@@ -33,7 +33,7 @@ const WORKSPACE_NAV = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard, phase: 'Active' },
   { href: '/scan', label: 'AI Scanner', icon: ScanLine, phase: 'Active' },
   { href: '/reloop', label: 'ReLoop Market', icon: Recycle, phase: 'Active' },
-  { href: '/ops', label: 'Operations', icon: BarChart3, phase: 'Phase 4' },
+  { href: '/ops', label: 'Operations', icon: BarChart3, phase: 'Active' },
   { href: '/settings', label: 'Settings', icon: Settings, phase: 'Active' },
 ];
 

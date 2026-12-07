@@ -168,7 +168,7 @@ async function DashboardContent() {
                 <BarChart3 className="size-4 text-primary" />
                 <span>Waste Operations</span>
               </CardTitle>
-              <Badge variant="outline">Phase 4 Placeholder</Badge>
+              <Badge variant="secondary">Phase 4 Active</Badge>
             </div>
             <CardDescription>
               Building-level contamination tracking, partner scheduling, and computed recovery metrics.
