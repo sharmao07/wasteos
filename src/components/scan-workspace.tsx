@@ -380,7 +380,7 @@ export function ScanWorkspace({
       <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               AI Waste Intelligence
             </h1>
             <Badge variant="outline" className="font-mono text-xs">
@@ -526,7 +526,7 @@ export function ScanWorkspace({
               </div>
 
               {/* Image Preview + Normalized Bounding-Box Overlay */}
-              <div className="relative w-full overflow-hidden rounded-lg border bg-muted/30">
+              <div className="relative w-full overflow-hidden rounded-sm border border-[#25352b] bg-[#0f1712] text-[#f4f2ec]">
                 {previewUrl ? (
                   <div className="relative w-full" data-testid="scan-overlay-container">
                     {/* Preserve exact aspect ratio so percentage bounding boxes stay aligned */}
@@ -559,7 +559,7 @@ export function ScanWorkspace({
                             'absolute cursor-pointer rounded border-2 text-left transition-all focus-visible:outline-none',
                             meta.boxClass,
                             isSelected
-                              ? 'z-20 ring-2 ring-primary ring-offset-2 ring-offset-background shadow-md'
+                              ? 'z-20 ring-2 ring-[var(--acid-lime)] ring-offset-2 ring-offset-[#0f1712] shadow-md'
                               : 'z-10 opacity-85 hover:opacity-100'
                           )}
                         >
@@ -577,10 +577,10 @@ export function ScanWorkspace({
                     })}
                   </div>
                 ) : (
-                  <div className="flex min-h-64 flex-col items-center justify-center gap-2 p-8 text-center">
-                    <ScanLine className="size-8 text-muted-foreground" />
-                    <p className="text-sm font-medium text-foreground">No photograph selected</p>
-                    <p className="max-w-sm text-xs text-muted-foreground">
+                  <div className="flex min-h-72 flex-col items-center justify-center gap-2.5 p-8 text-center">
+                    <ScanLine className="size-8 text-[var(--acid-lime)]" />
+                    <p className="text-sm font-medium text-[#f4f2ec]">Vision studio ready</p>
+                    <p className="max-w-sm text-xs text-[#b5c2b9]">
                       Upload a photo, take a picture on mobile, or select one of the three demonstration images below.
                     </p>
                   </div>
@@ -592,6 +592,7 @@ export function ScanWorkspace({
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
+                    variant="acid"
                     disabled={scanning || (!selectedFile && !activeSample) || !authenticated}
                     onClick={handleRunLiveGeminiScan}
                     data-testid="run-live-scan-button"
@@ -647,8 +648,8 @@ export function ScanWorkspace({
                       data-testid={`sample-card-${sample.id}`}
                       onClick={() => handleSelectSample(sample)}
                       className={cn(
-                        'flex flex-col gap-2 rounded-lg border bg-card p-2 text-left transition-colors hover:bg-accent/50',
-                        active && 'border-primary ring-2 ring-primary/20'
+                        'flex flex-col gap-2 rounded-sm border bg-card p-2 text-left transition-colors hover:bg-muted/60',
+                        active && 'border-primary bg-[var(--acid-lime)]/15 ring-1 ring-primary'
                       )}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}

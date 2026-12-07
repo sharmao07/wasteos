@@ -70,7 +70,7 @@ export default function LandingPage() {
                 <span>Software-only circular waste ledger</span>
               </div>
 
-              <h1 className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.06]">
+              <h1 className="font-display text-5xl font-normal tracking-tight text-foreground sm:text-6xl sm:leading-[1.02]">
                 Identify. Decide. Recover. Measure.
               </h1>
 
@@ -100,7 +100,7 @@ export default function LandingPage() {
         {/* Three Connected Systems */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
           <div className="mb-8 flex flex-col justify-between gap-2 border-b border-border pb-4 sm:flex-row sm:items-end">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h2 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               One item record across three workflows
             </h2>
             <p className="font-mono text-xs text-muted-foreground">

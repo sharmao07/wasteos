@@ -14,7 +14,7 @@ async function SettingsContent() {
     return (
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1 border-b border-border pb-4">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
             Account &amp; Organization Settings
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -39,7 +39,7 @@ async function SettingsContent() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1 border-b border-border pb-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
           Account &amp; Organization Settings
         </h1>
         <p className="text-sm text-muted-foreground">

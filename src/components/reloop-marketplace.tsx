@@ -140,7 +140,7 @@ export function ReloopMarketplace({
       <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               ReLoop Recovery Marketplace
             </h1>
             {userRole && (
@@ -185,62 +185,62 @@ export function ReloopMarketplace({
 
       {/* Impact & Pipeline Metrics (Strictly Separating Pending vs Verified) */}
       {authenticated && (
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Open / Pending Listings</CardDescription>
-              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
-                <Recycle className="size-5 text-primary" />
-                <span>{orgMetrics.openListings}</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              {orgMetrics.totalListings} total created in {activeOrganization?.name ?? 'workspace'} (not yet recovered)
-            </CardContent>
-          </Card>
+        <section className="grid divide-y divide-border border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Open / Pending</span>
+            <div className="flex items-center gap-2">
+              <Recycle className="size-4 text-primary" />
+              <span className="tabular-nums text-2xl font-semibold text-foreground">
+                {orgMetrics.openListings}
+              </span>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {orgMetrics.totalListings} total in {activeOrganization?.name ?? 'workspace'}
+            </span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Claimed &amp; In Collection</CardDescription>
-              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
-                <Truck className="size-5 text-amber-700" />
-                <span>{orgMetrics.claimedListings + orgMetrics.collectedListings}</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              {orgMetrics.claimedListings} claimed • {orgMetrics.collectedListings} collected (pending evidence)
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Claimed &amp; Transit</span>
+            <div className="flex items-center gap-2">
+              <Truck className="size-4 text-[#8a5a2b]" />
+              <span className="tabular-nums text-2xl font-semibold text-foreground">
+                {orgMetrics.claimedListings + orgMetrics.collectedListings}
+              </span>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              {orgMetrics.claimedListings} claimed · {orgMetrics.collectedListings} collected
+            </span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Recovered Items</CardDescription>
-              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
-                <CheckCircle2 className="size-5 text-emerald-700" />
-                <span>{orgMetrics.verifiedRecoveredCount}</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Backed by weight &amp; evidence-verified status events
-            </CardContent>
-          </Card>
+          <div className="flex flex-col justify-between gap-2 p-4">
+            <span className="font-mono text-xs text-muted-foreground">Verified Recovered</span>
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="size-4 text-primary" />
+              <span className="tabular-nums text-2xl font-semibold text-foreground">
+                {orgMetrics.verifiedRecoveredCount}
+              </span>
+            </div>
+            <span className="text-xs text-muted-foreground">
+              Weight &amp; evidence verified
+            </span>
+          </div>
 
-          <Card>
-            <CardHeader className="pb-2">
-              <CardDescription>Verified Weight Recovered</CardDescription>
-              <CardTitle className="flex items-center gap-2 text-2xl tabular-nums">
-                <ShieldCheck className="size-5 text-emerald-700" />
-                <span>{orgMetrics.verifiedDivertedKg.toFixed(2)} kg</span>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-1 text-[11px] text-muted-foreground">
+          <div className="flex flex-col justify-between gap-2 bg-[var(--acid-lime)]/15 p-4">
+            <span className="font-mono text-xs text-[var(--acid-lime-ink)]">Verified Weight</span>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4 text-primary" />
+              <span className="tabular-nums text-2xl font-semibold text-primary">
+                {orgMetrics.verifiedDivertedKg.toFixed(2)} kg
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
               {(['reuse', 'repair', 'donate', 'resale', 'recycle'] as const).map((r) => (
-                <Badge key={r} variant="outline" className="text-[10px]">
-                  {r}: {orgMetrics.routeBreakdown[r]}
-                </Badge>
+                <span key={r} className="font-mono">
+                  {r}:{orgMetrics.routeBreakdown[r]}
+                </span>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </section>
       )}
 

@@ -47,7 +47,7 @@ async function DashboardContent() {
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               Workspace Overview
             </h1>
             {ctx.activeOrganization && (

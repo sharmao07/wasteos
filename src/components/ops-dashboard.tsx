@@ -3,6 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
   AlertTriangle,
   BarChart3,
   Building2,
@@ -81,6 +91,19 @@ const ROLE_LABELS: Record<MemberRole, string> = {
   platform_admin: 'Platform Admin',
 };
 
+const MATERIAL_COLORS: Record<string, string> = {
+  pet_plastic: '#2c5e73',
+  pla_bioplastic: '#52796f',
+  cardboard_paper: '#8a5a2b',
+  lithium_electronics: '#b45309',
+  organic_food: '#2e6f40',
+  glass: '#0f766e',
+  aluminum_can: '#475569',
+  furniture_wood: '#6b4423',
+  textile_clothing: '#7c5295',
+  unknown: '#64748b',
+};
+
 function formatKg(kg: number): string {
   return `${kg.toFixed(2)} kg`;
 }
@@ -116,7 +139,7 @@ export function OpsDashboard({
       <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               Waste Operations Console
             </h1>
             <Badge variant="secondary">Phase 4</Badge>
@@ -237,22 +260,13 @@ export function OpsDashboard({
   if (toDate) exportParams.set('to', toDate);
   const exportHref = `/api/ops/export?${exportParams.toString()}`;
 
-  const maxMaterialCount = Math.max(
-    1,
-    ...(analytics?.byMaterial.map((m) => m.count) ?? [1])
-  );
-  const maxRouteKg = Math.max(
-    0.1,
-    ...(analytics?.recoveryByRoute.map((r) => r.verifiedKg) ?? [0.1])
-  );
-
   return (
     <div className="flex flex-col gap-6">
       {/* Header & Reports Toolbar */}
       <div className="flex flex-col gap-4 border-b border-border pb-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h1 className="font-display text-3xl font-normal tracking-tight text-foreground sm:text-4xl">
               Waste Operations Console
             </h1>
             <Badge variant="lime" className="font-mono">{activeOrganization.name}</Badge>
@@ -445,29 +459,65 @@ export function OpsDashboard({
                 {/* Breakdown by Material */}
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-base">Breakdown by Material</CardTitle>
-                    <CardDescription>Detected material keys and verified recovered kg</CardDescription>
+                    <CardTitle className="text-base">Material Composition</CardTitle>
+                    <CardDescription>Detected material streams and verified recovered kg</CardDescription>
                   </CardHeader>
-                  <CardContent className="flex flex-col gap-3">
-                    {analytics.byMaterial.map((m) => {
-                      const widthPct = Math.max(4, Math.round((m.count / maxMaterialCount) * 100));
-                      return (
-                        <div key={m.materialKey} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-medium text-foreground">{m.materialKey}</span>
-                            <span className="text-muted-foreground">
-                              {m.count} item(s) · {formatKg(m.verifiedKg)} verified
-                            </span>
-                          </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-primary"
-                              style={{ width: `${widthPct}%` }}
+                  <CardContent className="flex flex-col gap-4">
+                    <div className="h-56 w-full min-w-0">
+                      <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={200}>
+                        <BarChart
+                          data={analytics.byMaterial}
+                          margin={{ top: 8, right: 12, left: -16, bottom: 4 }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
+                          <XAxis
+                            dataKey="materialKey"
+                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            tickLine={false}
+                            axisLine={{ stroke: '#d7d3c7' }}
+                          />
+                          <YAxis
+                            allowDecimals={false}
+                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#121b15',
+                              borderColor: '#25352b',
+                              borderRadius: '4px',
+                              color: '#f4f2ec',
+                              fontSize: '12px',
+                            }}
+                          />
+                          <Bar dataKey="count" name="Items" radius={[2, 2, 0, 0]}>
+                            {analytics.byMaterial.map((m) => (
+                              <Cell
+                                key={m.materialKey}
+                                fill={MATERIAL_COLORS[m.materialKey] ?? '#0f3d24'}
+                              />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="grid gap-1.5 border-t border-border pt-3 text-xs">
+                      {analytics.byMaterial.map((m) => (
+                        <div key={m.materialKey} className="flex items-center justify-between">
+                          <span className="flex items-center gap-2 font-mono text-foreground">
+                            <span
+                              className="size-2.5 rounded-xs"
+                              style={{ backgroundColor: MATERIAL_COLORS[m.materialKey] ?? '#0f3d24' }}
                             />
-                          </div>
+                            {m.materialKey}
+                          </span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {m.count} item(s) · {formatKg(m.verifiedKg)} verified
+                          </span>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </CardContent>
                 </Card>
 
@@ -482,31 +532,58 @@ export function OpsDashboard({
                       Strictly counts verified recovery events with recorded kilograms
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="flex flex-col gap-3">
-                    {analytics.recoveryByRoute.map((r) => {
-                      const widthPct =
-                        r.verifiedKg > 0
-                          ? Math.max(4, Math.round((r.verifiedKg / maxRouteKg) * 100))
-                          : 0;
-                      return (
-                        <div key={r.routeType} className="flex flex-col gap-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-medium text-foreground">
-                              {ROUTE_LABELS[r.routeType]}
-                            </span>
-                            <span className="text-muted-foreground">
-                              {r.count} recovered · {formatKg(r.verifiedKg)}
-                            </span>
-                          </div>
-                          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                              className="h-full rounded-full bg-emerald-600"
-                              style={{ width: `${widthPct}%` }}
-                            />
-                          </div>
+                  <CardContent className="flex flex-col gap-4">
+                    <div className="h-56 w-full min-w-0">
+                      <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={200}>
+                        <BarChart
+                          data={analytics.recoveryByRoute.map((r) => ({
+                            ...r,
+                            label: ROUTE_LABELS[r.routeType],
+                          }))}
+                          margin={{ top: 8, right: 12, left: -12, bottom: 4 }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
+                          <XAxis
+                            dataKey="label"
+                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            tickLine={false}
+                            axisLine={{ stroke: '#d7d3c7' }}
+                          />
+                          <YAxis
+                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            tickLine={false}
+                            axisLine={false}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: '#121b15',
+                              borderColor: '#25352b',
+                              borderRadius: '4px',
+                              color: '#f4f2ec',
+                              fontSize: '12px',
+                            }}
+                          />
+                          <Bar
+                            dataKey="verifiedKg"
+                            name="Verified kg"
+                            fill="#0f3d24"
+                            radius={[2, 2, 0, 0]}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <div className="grid gap-1.5 border-t border-border pt-3 text-xs">
+                      {analytics.recoveryByRoute.map((r) => (
+                        <div key={r.routeType} className="flex items-center justify-between">
+                          <span className="font-medium text-foreground">
+                            {ROUTE_LABELS[r.routeType]}
+                          </span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {r.count} recovered · {formatKg(r.verifiedKg)}
+                          </span>
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
                   </CardContent>
                 </Card>
               </div>
