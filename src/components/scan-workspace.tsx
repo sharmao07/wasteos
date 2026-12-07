@@ -556,7 +556,7 @@ export function ScanWorkspace({
                             height: `${rect.heightPct}%`,
                           }}
                           className={cn(
-                            'absolute cursor-pointer rounded border-2 text-left transition-all focus-visible:outline-none',
+                            'absolute overflow-hidden cursor-pointer rounded-xs border-2 text-left transition-colors focus-visible:outline-none',
                             meta.boxClass,
                             isSelected
                               ? 'z-20 ring-2 ring-[var(--acid-lime)] ring-offset-2 ring-offset-[#0f1712] shadow-md'

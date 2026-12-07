@@ -123,7 +123,7 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="flex flex-col gap-6">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
@@ -268,7 +268,7 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
       {/* Real-Session Seeded Demo Personas */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <UserCheck className="size-4 text-primary" />
               <span>Seeded Demo Personas</span>
@@ -288,10 +288,10 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
             return (
               <div
                 key={persona.key}
-                className="flex flex-col gap-2 rounded-lg border bg-muted/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-2 rounded-sm border bg-muted/40 p-3.5 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-foreground">{persona.label}</span>
                     <Badge variant="outline" className="font-mono text-[11px]">
                       {persona.role}
@@ -314,9 +314,9 @@ export function LoginForm({ status }: { status: IntegrationStatus }) {
           {(!status.demoModeEnabled || !status.supabasePublicConfigured) && (
             <Alert>
               <AlertTitle>External configuration required for demo accounts</AlertTitle>
-              <AlertDescription className="text-xs leading-relaxed">
+              <AlertDescription className="break-words text-xs leading-relaxed">
                 To enable 1-click demo persona sign-in, provision isolated Supabase Auth users in a
-                Supabase project, run <code>supabase/migrations/202612070001_wasteos_core.sql</code>,
+                Supabase project, run <code className="break-all">supabase/migrations/202612070001_wasteos_core.sql</code>,
                 and set <code>DEMO_MODE_ENABLED=true</code> with the server-side{' '}
                 <code>DEMO_*_EMAIL</code> and <code>DEMO_*_PASSWORD</code> variables in{' '}
                 <code>.env.local</code>.
