@@ -95,6 +95,21 @@ npm run test:e2e
 
 ---
 
+## Architecture
+
+```mermaid
+flowchart LR
+  U["User / Partner / Admin<br/>(Next.js 16 App Router)"] -->|"Cookie Session (@supabase/ssr)"| MW["proxy.ts & Route Handlers"]
+  MW -->|"/api/scan"| GM["Gemini Vision<br/>(gemini-3.5-flash)"]
+  GM -->|"Normalized JSON + Boxes"| RE["Deterministic Rules Engine<br/>(evaluateWasteRules)"]
+  RE -->|"Org Rules"| DB["Supabase PostgreSQL (RLS)"]
+  MW -->|"/api/reloop/*"| RPC["Atomic Lifecycle RPCs<br/>(scanned→listed→claimed→collected→recovered)"]
+  RPC --> DB
+  MW -->|"/api/ops/*"| VIEW["v_org_impact_summary<br/>(is_test_record = false)"]
+  VIEW --> DB
+  MW -->|"Signed / Private Uploads"| ST["Supabase Storage<br/>(waste-scans, recovery-evidence)"]
+```
+
 ## 30-Image Evaluation Benchmark & Security Decisions
 
 ### Benchmark Harness (`scripts/eval-benchmark.ts`)
@@ -104,7 +119,9 @@ npm run test:e2e
   node scripts/eval-benchmark.ts          # Live Gemini inference -> eval/results/benchmark-results.{json,csv}
   node scripts/eval-benchmark.ts --dry-run # Verify dataset & deterministic rules harness offline
   ```
-- **Observed Live Run (2026-12-07):** Live Gemini API inference (`gemini-4-hydrogen`) returned `503 UNAVAILABLE` ("This model is currently experiencing high demand") across all 30 requests (`status: "blocked_live_api"`, `completedCount: 0`, `failedCount: 30` in [`eval/results/benchmark-results.json`](./eval/results/benchmark-results.json)). No synthetic accuracy numbers are claimed; the harness and dataset are verified and ready for live scoring when upstream Gemini API capacity is available.
+- **Observed Live Evaluation (2026-12-07):**
+  - Probed available models via `@google/genai` `models.list()`: `gemini-4-hydrogen` hit `429` free-tier quota and `gemini-2.5-flash` returned `404` for new users. `gemini-3.5-flash` succeeded on live structured JSON detection (`sample-campus-multi.jpg`, `8973 ms`, accurately detecting `pla_bioplastic` with `[167, 160, 693, 357]` at `0.95` confidence) and was promoted to `DEFAULT_GEMINI_MODEL`.
+  - In the 30-image `gemini-3.5-flash` benchmark, `paper-02` completed with `100%` material and facility-rule agreement (`18458 ms`), earlier responses exposed numeric `id` strictness (fixed via `z.coerce.string()` in `src/lib/scan-schema.ts`), and the subsequent 30-image rerun hit free-tier `429_RATE_LIMIT` (`status: "blocked_live_api"` in [`eval/results/benchmark-results.json`](./eval/results/benchmark-results.json)). No synthetic 30-image aggregate accuracy numbers are claimed.
 
 ### Security Decisions & Limitations
 - **Organization Isolation & RLS:** Every table and storage bucket enforces organization-scoped PostgreSQL RLS. Normal application sessions use only the anon/publishable key; `SUPABASE_SERVICE_ROLE_KEY` is never used in browser code or standard user routes.
@@ -114,8 +131,10 @@ npm run test:e2e
 
 ---
 
-## Documentation
+## Documentation & Sample Assets
 
+- [Submission & Demo Script](./docs/SUBMISSION.md)
 - [Architecture](./docs/ARCHITECTURE.md)
 - [Database & RLS](./docs/DATABASE.md)
 - [Development Plan](./docs/DEVELOPMENT_PLAN.md)
+- Sample Scan Images: [Campus Multi-Item](./public/samples/sample-campus-multi.jpg), [E-Waste Desk](./public/samples/sample-ewaste-desk.jpg), [Greasy Clamshell](./public/samples/sample-greasy-clamshell.jpg)

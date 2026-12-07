@@ -33,7 +33,7 @@ export const ITEM_CONDITIONS = [
 ] as const;
 
 export const RawGeminiDetectionSchema = z.object({
-  id: z.string().min(1).max(64).optional(),
+  id: z.coerce.string().min(1).max(64).optional(),
   label: z.string().min(1).max(120),
   box_2d: z.array(z.number()).length(4),
   materials: z.array(z.string().min(1).max(60)).min(1).max(8),

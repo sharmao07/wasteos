@@ -257,7 +257,10 @@ async function main() {
               ],
             },
           ],
-          config: { responseMimeType: 'application/json', temperature: 0.1 },
+          config: {
+            responseMimeType: 'application/json',
+            temperature: 0.1,
+          },
         });
         rawText = res.text ?? null;
         errCode = null;
