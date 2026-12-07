@@ -7,6 +7,8 @@ import { evaluateWasteRules } from '@/lib/rules-engine';
 import { fetchRulesForOrganization } from '@/lib/scan-persistence';
 import { createServerSupabase } from '@/lib/supabase/server';
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const ctx = await getWorkspaceContext();
   if (!ctx.authenticated || !ctx.userId) {

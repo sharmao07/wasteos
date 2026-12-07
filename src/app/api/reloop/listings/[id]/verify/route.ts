@@ -6,6 +6,8 @@ import { ImageValidationError, validateEvidenceFileBytes } from '@/lib/image-val
 import { mapRpcErrorStatus } from '@/lib/reloop-service';
 import { createServerSupabase } from '@/lib/supabase/server';
 
+export const maxDuration = 30;
+
 const VerifyPayloadSchema = z.object({
   weightVerifiedKg: z.coerce
     .number()

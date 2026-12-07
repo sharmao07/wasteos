@@ -7,6 +7,8 @@ import { persistScannedItem } from '@/lib/scan-persistence';
 import { ClientDetectedItemSchema, validateAndClampBox } from '@/lib/scan-schema';
 import { createServerSupabase } from '@/lib/supabase/server';
 
+export const maxDuration = 30;
+
 const SaveScanPayloadSchema = z.object({
   orgId: z.string().uuid('Invalid organization ID.'),
   locationId: z.string().uuid('Invalid location ID.').nullable().optional(),
