@@ -182,7 +182,7 @@ export function AppShell({
                   onValueChange={handleSelectOrg}
                   disabled={switchingOrg}
                 >
-                  <SelectTrigger className="h-8 w-48 sm:w-64 text-xs">
+                  <SelectTrigger className="h-8 w-40 max-w-full truncate sm:w-64 text-xs">
                     <SelectValue placeholder="Select organization" />
                   </SelectTrigger>
                   <SelectContent>
@@ -229,7 +229,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
           {children}
         </main>
       </div>

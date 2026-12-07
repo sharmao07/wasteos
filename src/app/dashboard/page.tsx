@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { VerifiedBanner } from '@/components/verified-banner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -287,7 +288,7 @@ async function DashboardContent() {
 export default function DashboardPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-48 border border-border bg-card" />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         <DashboardContent />
       </Suspense>
     </WorkspaceLayout>

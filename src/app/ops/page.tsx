@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { OpsDashboard } from '@/components/ops-dashboard';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { getWorkspaceContext } from '@/lib/auth';
 import { loadOpsDashboardData, type OpsDashboardPayload } from '@/lib/ops-service';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -30,7 +31,7 @@ async function OpsContent() {
 export default function OpsPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-96 rounded-lg border bg-card" />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         <OpsContent />
       </Suspense>
     </WorkspaceLayout>

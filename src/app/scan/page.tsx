@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { ScanWorkspace, type SavedScanItemSummary } from '@/components/scan-workspace';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { getWorkspaceContext } from '@/lib/auth';
 import { getIntegrationStatus } from '@/lib/env';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -68,7 +69,7 @@ async function ScanContent() {
 export default function ScanPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-96 rounded-lg border bg-card" />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         <ScanContent />
       </Suspense>
     </WorkspaceLayout>

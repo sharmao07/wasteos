@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import { SettingsForms } from '@/components/settings-forms';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { getWorkspaceContext } from '@/lib/auth';
@@ -59,7 +60,7 @@ async function SettingsContent() {
 export default function SettingsPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-48 rounded-lg border bg-card" />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         <SettingsContent />
       </Suspense>
     </WorkspaceLayout>

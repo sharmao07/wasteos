@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { ReloopMarketplace } from '@/components/reloop-marketplace';
 import { WorkspaceLayout } from '@/components/workspace-layout';
+import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { getWorkspaceContext } from '@/lib/auth';
 import { mapMarketplaceListingRow } from '@/lib/reloop-service';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -35,7 +36,7 @@ async function ReloopContent() {
 export default function ReloopPage() {
   return (
     <WorkspaceLayout>
-      <Suspense fallback={<div className="h-96 rounded-lg border bg-card" />}>
+      <Suspense fallback={<WorkspaceSkeleton />}>
         <ReloopContent />
       </Suspense>
     </WorkspaceLayout>

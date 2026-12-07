@@ -565,7 +565,13 @@ export function DemoWorkspace() {
                   <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={200}>
                     <BarChart data={opsAnalytics.byMaterial} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
-                      <XAxis dataKey="materialKey" tick={{ fontSize: 10, fill: '#505d54' }} tickLine={false} />
+                      <XAxis
+                        dataKey="materialKey"
+                        interval={0}
+                        tickFormatter={(val) => String(val).replace(/_/g, ' ').slice(0, 12)}
+                        tick={{ fontSize: 10, fill: '#505d54' }}
+                        tickLine={false}
+                      />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#505d54' }} tickLine={false} axisLine={false} />
                       <Tooltip
                         contentStyle={{

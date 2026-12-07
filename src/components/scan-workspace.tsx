@@ -443,7 +443,7 @@ export function ScanWorkspace({
       {/* Main Responsive Workspace Grid */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Column: Capture/Upload, Samples, Interactive Bounding-Box Canvas */}
-        <div className="flex flex-col gap-4 lg:col-span-7">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
@@ -673,7 +673,7 @@ export function ScanWorkspace({
         </div>
 
         {/* Right Column: Detected Object Cards + Deterministic Facility Decisions */}
-        <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
@@ -715,8 +715,8 @@ export function ScanWorkspace({
                     data-testid={`result-card-${decision.detected.id}`}
                     onClick={() => setSelectedObjectId(decision.detected.id)}
                     className={cn(
-                      'flex cursor-pointer flex-col gap-3 rounded-lg border p-3.5 text-left transition-all',
-                      isSelected ? 'border-primary bg-accent/30 ring-2 ring-primary/20' : 'bg-card hover:bg-muted/30'
+                      'flex cursor-pointer flex-col gap-3 rounded-sm border p-3.5 text-left transition-colors break-words',
+                      isSelected ? 'border-primary bg-[var(--acid-lime)]/10 ring-1 ring-primary' : 'bg-card hover:bg-muted/30'
                     )}
                   >
                     {/* Card Header */}

@@ -472,7 +472,9 @@ export function OpsDashboard({
                           <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
                           <XAxis
                             dataKey="materialKey"
-                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            interval={0}
+                            tickFormatter={(val) => String(val).replace(/_/g, ' ').slice(0, 12)}
+                            tick={{ fontSize: 10, fill: '#505d54' }}
                             tickLine={false}
                             axisLine={{ stroke: '#d7d3c7' }}
                           />
@@ -545,7 +547,8 @@ export function OpsDashboard({
                           <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
                           <XAxis
                             dataKey="label"
-                            tick={{ fontSize: 11, fill: '#505d54' }}
+                            interval={0}
+                            tick={{ fontSize: 10, fill: '#505d54' }}
                             tickLine={false}
                             axisLine={{ stroke: '#d7d3c7' }}
                           />
