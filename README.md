@@ -10,13 +10,15 @@ Only an append-only verified recovery event (`status_events.to_status = 'recover
 
 ---
 
-## Current Status (Phases 0, 1, and 2)
+## Current Status (Phases 0–5)
 
-- **Application Shell & Design System:** Next.js App Router, React, TypeScript, Tailwind CSS, and `shadcn/ui` (`base-nova`) with warm neutral surfaces (`#F7F6F2`), deep forest-green brand accents (`#14532D`), clean white cards (`#FFFFFF`), desktop sidebar, mobile drawer, organization switcher, loading boundary, and error boundary.
-- **Database Schema, Storage & RLS:** 8-table PostgreSQL schema ([`202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql)), search-path remediation ([`202612070002_fix_mutation_fn_search_path.sql`](./supabase/migrations/202612070002_fix_mutation_fn_search_path.sql)), and private `waste-scans` Storage bucket with organization-scoped RLS policies + baseline material rules ([`202612070003_waste_scans_storage.sql`](./supabase/migrations/202612070003_waste_scans_storage.sql)).
-- **Supabase Auth & Workspace Isolation:** Email/password sign-in, signup, server-verified cookie sessions via `@supabase/ssr` + Next.js `proxy.ts`, profile editing (`PATCH /api/profile`), and admin-gated facility location creation (`POST /api/locations`).
-- **AI Waste Intelligence (`/scan`):** Server-side `@google/genai` (`client.interactions.create`, configurable `GEMINI_MODEL`, default `gemini-4-hydrogen`) multi-object material identification, `[ymin, xmin, ymax, xmax]` normalized (`0..1000`) interactive bounding-box overlays, deterministic rules evaluation (`evaluateWasteRules`), clarification prompts, private Storage uploads, and lifecycle-backed scan persistence (`POST /api/scan`, `POST /api/scan/evaluate`, `POST /api/scan/save`, `GET /api/scan/history`).
-- **7 Core Routes:** `/`, `/login`, `/dashboard`, `/scan` (Phase 2 Active), `/reloop` (Phase 3 placeholder), `/ops` (Phase 4 placeholder), `/settings`.
+- **Application Shell & Design System:** Next.js App Router, React, TypeScript, Tailwind CSS, and `shadcn/ui` (`base-nova`) with desktop sidebar, mobile drawer, organization switcher, loading boundary, and error boundary.
+- **Database Schema, Storage & RLS:** 8-table PostgreSQL schema with forward migrations `202612070001` through `202612070007`, private `waste-scans` and `recovery-evidence` Storage buckets with organization-scoped RLS policies, `security_invoker` impact view (`v_org_impact_summary`), and test-record isolation (`items.is_test_record`).
+- **Supabase Auth & Workspace Isolation:** Email/password sign-in, signup, server-verified cookie sessions via `@supabase/ssr` + Next.js `proxy.ts`, profile editing (`PATCH /api/profile`), and admin-gated facility settings (`PATCH /api/ops/organization`, `PATCH /api/ops/members/[id]`, `POST /api/locations`).
+- **AI Waste Intelligence (`/scan`):** Server-side `@google/genai` multi-object identification, `[ymin, xmin, ymax, xmax]` normalized (`0..1000`) bounding-box overlays, deterministic rules evaluation (`evaluateWasteRules`), clarification prompts, private Storage uploads, and lifecycle-backed scan persistence.
+- **ReLoop Recovery Marketplace (`/reloop`):** Full recovery lifecycle (`scanned -> listed -> claimed -> collected -> recovered`) backed by atomic `SECURITY DEFINER` RPCs (`create_recovery_listing`, `claim_recovery_listing`, `mark_listing_collected`, `verify_listing_recovery`) requiring evidence upload and positive verified weight.
+- **Waste Operations Console (`/ops`):** Overview KPIs, material/category/time analytics, contamination monitoring, collection pipeline, facility locations, UTC date filters, CSV export (with formula-injection escaping), and admin governance.
+- **Evaluation & Security Hardening (Phase 5):** 30-image labelled waste dataset (`eval/dataset/manifest.json`), reproducible benchmark runner (`scripts/eval-benchmark.ts`), pre-allocation 5 MB upload guards on all file upload routes, and reliability/security regression tests.
 
 ---
 
@@ -65,12 +67,7 @@ Optional variables:
 
 ### 3. Apply database migrations and seed data
 
-Run against your Supabase Postgres instance:
-
-1. Execute [`supabase/migrations/202612070001_wasteos_core.sql`](./supabase/migrations/202612070001_wasteos_core.sql).
-2. Execute [`supabase/migrations/202612070002_fix_mutation_fn_search_path.sql`](./supabase/migrations/202612070002_fix_mutation_fn_search_path.sql).
-3. Execute [`supabase/migrations/202612070003_waste_scans_storage.sql`](./supabase/migrations/202612070003_waste_scans_storage.sql).
-4. Execute [`supabase/seed.sql`](./supabase/seed.sql) once on fresh tables.
+Run against your Supabase Postgres instance in chronological order (`202612070001` through `202612070007`), then execute [`supabase/seed.sql`](./supabase/seed.sql) once on fresh tables.
 
 ### 4. Image Upload & Scanner Rules
 
@@ -95,6 +92,25 @@ npm test
 npm run build
 npm run test:e2e
 ```
+
+---
+
+## 30-Image Evaluation Benchmark & Security Decisions
+
+### Benchmark Harness (`scripts/eval-benchmark.ts`)
+- **Dataset:** 30 labelled images in [`eval/dataset/manifest.json`](./eval/dataset/manifest.json) (3 original WasteOS sample photos in `public/samples/` + 27 CC0/CC-BY/Public Domain Wikimedia Commons images in `eval/dataset/images/`), covering PET/bioplastic, paper/cardboard, glass, aluminum/tin metal, lithium-ion e-waste, contaminated items, ambiguous wrappers/foam, and multi-object scenes. Source URLs, authors, licenses, and ground-truth labels are recorded per entry.
+- **Re-run command:**
+  ```bash
+  node scripts/eval-benchmark.ts          # Live Gemini inference -> eval/results/benchmark-results.{json,csv}
+  node scripts/eval-benchmark.ts --dry-run # Verify dataset & deterministic rules harness offline
+  ```
+- **Observed Live Run (2026-12-07):** Live Gemini API inference (`gemini-4-hydrogen`) returned `503 UNAVAILABLE` ("This model is currently experiencing high demand") across all 30 requests (`status: "blocked_live_api"`, `completedCount: 0`, `failedCount: 30` in [`eval/results/benchmark-results.json`](./eval/results/benchmark-results.json)). No synthetic accuracy numbers are claimed; the harness and dataset are verified and ready for live scoring when upstream Gemini API capacity is available.
+
+### Security Decisions & Limitations
+- **Organization Isolation & RLS:** Every table and storage bucket enforces organization-scoped PostgreSQL RLS. Normal application sessions use only the anon/publishable key; `SUPABASE_SERVICE_ROLE_KEY` is never used in browser code or standard user routes.
+- **Upload & Memory Protection:** `/api/scan`, `/api/scan/save`, and `/api/reloop/listings/[id]/verify` enforce `file.size <= 5 MB` (`413`) before buffering bytes into memory, followed by magic-byte signature validation (`JPEG`/`PNG`/`WebP`, plus `PDF` for recovery receipts).
+- **Impact Integrity:** Only verified `recovered` events with recorded kilograms count in `v_org_impact_summary` and `/ops`, with `is_test_record = true` rows excluded. Unsupported metrics (such as CO₂ savings) are not invented.
+- **Limitations:** In-memory scan rate limiting (`src/lib/rate-limit.ts`) is per serverless instance; multi-region production deployments should pair it with Redis/Upstash if strict global quotas are needed.
 
 ---
 

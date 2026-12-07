@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { getWorkspaceContext } from '@/lib/auth';
-import { ImageValidationError, validateEvidenceFileBytes } from '@/lib/image-validation';
+import { ImageValidationError, MAX_SCAN_IMAGE_BYTES, validateEvidenceFileBytes } from '@/lib/image-validation';
 import { mapRpcErrorStatus } from '@/lib/reloop-service';
 import { createServerSupabase } from '@/lib/supabase/server';
 
@@ -55,6 +55,9 @@ export async function POST(
       { error: 'An evidence photograph or PDF receipt is required for verified recovery.' },
       { status: 400 }
     );
+  }
+  if (evidenceFile.size > MAX_SCAN_IMAGE_BYTES) {
+    return NextResponse.json({ error: 'Evidence file exceeds the 5 MB limit.' }, { status: 413 });
   }
 
   let validatedEvidence: ReturnType<typeof validateEvidenceFileBytes>;

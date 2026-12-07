@@ -1,0 +1,515 @@
+[
+  {
+    "id": "sample-01-campus-multi",
+    "filePath": "public/samples/sample-campus-multi.jpg",
+    "mime": "image/jpeg",
+    "source": "WasteOS Original Synthetic Sample",
+    "pageUrl": "local:public/samples/sample-campus-multi.jpg",
+    "author": "WasteOS Project",
+    "license": "CC0-1.0 (Original Project Asset)",
+    "desc": "Multi-object campus waste photo (PET bottle, aluminum can, cardboard/paper)",
+    "expectedMaterials": [
+      "pet_plastic",
+      "aluminum_can",
+      "cardboard_paper"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "sample-02-ewaste-desk",
+    "filePath": "public/samples/sample-ewaste-desk.jpg",
+    "mime": "image/jpeg",
+    "source": "WasteOS Original Synthetic Sample",
+    "pageUrl": "local:public/samples/sample-ewaste-desk.jpg",
+    "author": "WasteOS Project",
+    "license": "CC0-1.0 (Original Project Asset)",
+    "desc": "Desk e-waste and lithium-ion electronics",
+    "expectedMaterials": [
+      "lithium_electronics"
+    ],
+    "expectedCategory": "e_waste",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "sample-03-greasy-clamshell",
+    "filePath": "public/samples/sample-greasy-clamshell.jpg",
+    "mime": "image/jpeg",
+    "source": "WasteOS Original Synthetic Sample",
+    "pageUrl": "local:public/samples/sample-greasy-clamshell.jpg",
+    "author": "WasteOS Project",
+    "license": "CC0-1.0 (Original Project Asset)",
+    "desc": "Grease-contaminated food clamshell",
+    "expectedMaterials": [
+      "pla_bioplastic",
+      "cardboard_paper"
+    ],
+    "expectedCategory": "general_waste",
+    "contaminated": true,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "plastic-01",
+    "filePath": "eval/dataset/images/plastic-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:River litter plastic fragments 1.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:River_litter_plastic_fragments_1.jpg",
+    "author": "Provincie Limburg/ Alf Mertens",
+    "license": "CC0",
+    "desc": "Clear PET plastic bottle",
+    "expectedMaterials": [
+      "pet_plastic"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "plastic-02",
+    "filePath": "eval/dataset/images/plastic-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Collecting maple sap in plastic bottles.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Collecting_maple_sap_in_plastic_bottles.jpg",
+    "author": "carol",
+    "license": "CC BY-SA 3.0",
+    "desc": "Plastic jug container",
+    "expectedMaterials": [
+      "pet_plastic"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "plastic-03",
+    "filePath": "eval/dataset/images/plastic-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Trash in kampala.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Trash_in_kampala.jpg",
+    "author": "Enno Schröder, Uganda 2009",
+    "license": "CC BY 2.0",
+    "desc": "Multiple plastic bottles",
+    "expectedMaterials": [
+      "pet_plastic"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "plastic-04",
+    "filePath": "eval/dataset/images/plastic-04.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:DSCF1285 A street vendor carefully prepares a bowl of noodles from his colorful mobile food cart on a busy roadside.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:DSCF1285_A_street_vendor_carefully_prepares_a_bowl_of_noodles_from_his_colorful_mobile_food_cart_on_a_busy_roadside.jpg",
+    "author": "PattayaPatrol",
+    "license": "CC BY-SA 4.0",
+    "desc": "Plastic/bioplastic food container",
+    "expectedMaterials": [
+      "pla_bioplastic"
+    ],
+    "expectedCategory": "general_waste",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "paper-01",
+    "filePath": "eval/dataset/images/paper-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Box.agr.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Box.agr.jpg",
+    "author": "ArnoldReinhold",
+    "license": "CC BY-SA 3.0",
+    "desc": "Corrugated cardboard box",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "paper-02",
+    "filePath": "eval/dataset/images/paper-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Michael Mandibergs Old news at postmasters nyc.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Michael_Mandibergs_Old_news_at_postmasters_nyc.jpg",
+    "author": "m_mandiberg",
+    "license": "CC BY-SA 2.0",
+    "desc": "Stacked paper newspapers",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "paper-03",
+    "filePath": "eval/dataset/images/paper-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Jerusalem Khaim Valero square flattened cardboard boxes.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Jerusalem_Khaim_Valero_square_flattened_cardboard_boxes.jpg",
+    "author": "Utilisateur:Djampa",
+    "license": "CC BY-SA 4.0",
+    "desc": "Multiple cardboard boxes",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "paper-04",
+    "filePath": "eval/dataset/images/paper-04.png",
+    "mime": "image/png",
+    "source": "Wikimedia Commons: File:Espionage den02 70.png",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Espionage_den02_70.png",
+    "author": "CIA and/or Embassy Staff",
+    "license": "Public domain",
+    "desc": "Office paper waste",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "glass-01",
+    "filePath": "eval/dataset/images/glass-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Green glass Woulfe bottle, Europe, 1851-1900 Wellcome L0057438.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Green_glass_Woulfe_bottle,_Europe,_1851-1900_Wellcome_L0057438.jpg",
+    "author": "Wikimedia Commons contributor",
+    "license": "CC BY 4.0",
+    "desc": "Green glass bottle",
+    "expectedMaterials": [
+      "glass"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "glass-02",
+    "filePath": "eval/dataset/images/glass-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Mexican servant with olla (water jar) on shoulder, ca.1905 (CHS-678).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Mexican_servant_with_olla_(water_jar)_on_shoulder,_ca.1905_(CHS-678).jpg",
+    "author": "Unknown authorUnknown author",
+    "license": "Public domain",
+    "desc": "Clear glass jar",
+    "expectedMaterials": [
+      "glass"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "glass-03",
+    "filePath": "eval/dataset/images/glass-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Empty green bottles of Gordon’s gin.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Empty_green_bottles_of_Gordon%E2%80%99s_gin.jpg",
+    "author": "phault",
+    "license": "CC BY 2.0",
+    "desc": "Multiple glass bottles",
+    "expectedMaterials": [
+      "glass"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "metal-02",
+    "filePath": "eval/dataset/images/metal-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Kitchen Waste Into Cattle Feed- Salvage on the British Home Front, 1942 D7577.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Kitchen_Waste_Into_Cattle_Feed-_Salvage_on_the_British_Home_Front,_1942_D7577.jpg",
+    "author": "Ministry of Information Photo Division Photographer",
+    "license": "Public domain",
+    "desc": "Metal food can",
+    "expectedMaterials": [
+      "aluminum_can"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "metal-03",
+    "filePath": "eval/dataset/images/metal-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:US Navy 050531-N-9293K-003 Fireman Brian Wilson of Charleston, S.C., separates bottles from aluminum cans at the Navy Recycling Center on board Naval Station Everett, Wash.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:US_Navy_050531-N-9293K-003_Fireman_Brian_Wilson_of_Charleston,_S.C.,_separates_bottles_from_aluminum_cans_at_the_Navy_Recycling_Center_on_board_Naval_Station_Everett,_Wash.jpg",
+    "author": "U.S. Navy photo by Photographer's Mate 3rd Class Jacob J. Kirk",
+    "license": "Public domain",
+    "desc": "Multiple aluminum cans",
+    "expectedMaterials": [
+      "aluminum_can"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "ewaste-01",
+    "filePath": "eval/dataset/images/ewaste-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Lithium-Ion Battery for BMW i3 - Battery Pack.JPG",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Lithium-Ion_Battery_for_BMW_i3_-_Battery_Pack.JPG",
+    "author": "RudolfSimon",
+    "license": "CC BY-SA 3.0",
+    "desc": "Lithium-ion battery pack",
+    "expectedMaterials": [
+      "lithium_electronics"
+    ],
+    "expectedCategory": "e_waste",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "ewaste-02",
+    "filePath": "eval/dataset/images/ewaste-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:A cracked telephone screen.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:A_cracked_telephone_screen.jpg",
+    "author": "Sima shimony",
+    "license": "CC BY-SA 4.0",
+    "desc": "Damaged smartphone with lithium battery",
+    "expectedMaterials": [
+      "lithium_electronics"
+    ],
+    "expectedCategory": "e_waste",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "ewaste-04",
+    "filePath": "eval/dataset/images/ewaste-04.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Brokencircuitboard2011.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Brokencircuitboard2011.jpg",
+    "author": "Guinnog",
+    "license": "CC BY-SA 3.0",
+    "desc": "E-waste circuit boards and parts",
+    "expectedMaterials": [
+      "lithium_electronics"
+    ],
+    "expectedCategory": "e_waste",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "contam-03",
+    "filePath": "eval/dataset/images/contam-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Not avoidable food waste.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Not_avoidable_food_waste.jpg",
+    "author": "Con-struct",
+    "license": "CC BY-SA 3.0",
+    "desc": "Organic food peel waste",
+    "expectedMaterials": [
+      "organic_food"
+    ],
+    "expectedCategory": "organic_compost",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "ambig-02",
+    "filePath": "eval/dataset/images/ambig-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Girl with swimming board.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Girl_with_swimming_board.jpg",
+    "author": "Tommy Wong",
+    "license": "CC BY 2.0",
+    "desc": "Polystyrene foam cup",
+    "expectedMaterials": [
+      "unknown"
+    ],
+    "expectedCategory": "uncertain",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "multi-01",
+    "filePath": "eval/dataset/images/multi-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Barcelona recycling bins.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Barcelona_recycling_bins.jpg",
+    "author": "William Avery",
+    "license": "CC BY-SA 3.0",
+    "desc": "Multi-object recycling bin",
+    "expectedMaterials": [
+      "pet_plastic"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "reuse-01",
+    "filePath": "eval/dataset/images/reuse-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:A State Chair by Jancowski, York.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:A_State_Chair_by_Jancowski,_York.jpg",
+    "author": "Frederick Litchfield",
+    "license": "Public domain",
+    "desc": "Reusable wooden chair",
+    "expectedMaterials": [
+      "furniture_wood"
+    ],
+    "expectedCategory": "reusable_donatable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "metal-01",
+    "filePath": "eval/dataset/images/metal-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Pepsi Cola soda beverage.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Pepsi_Cola_soda_beverage.jpg",
+    "author": "MobiusDaXter",
+    "license": "CC BY-SA 3.0",
+    "desc": "Aluminum beverage can",
+    "expectedMaterials": [
+      "aluminum_can"
+    ],
+    "expectedCategory": "recyclable",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "ewaste-03",
+    "filePath": "eval/dataset/images/ewaste-03.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:2006 broken laptop computer 237398638.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:2006_broken_laptop_computer_237398638.jpg",
+    "author": "Bruce Turner from AustinTX",
+    "license": "CC BY 2.0",
+    "desc": "Damaged laptop computer",
+    "expectedMaterials": [
+      "lithium_electronics"
+    ],
+    "expectedCategory": "e_waste",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "contam-01",
+    "filePath": "eval/dataset/images/contam-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Pizza bella vista.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Pizza_bella_vista.jpg",
+    "author": "Petey21",
+    "license": "Public domain",
+    "desc": "Cardboard pizza box",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "general_waste",
+    "contaminated": true,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "contam-02",
+    "filePath": "eval/dataset/images/contam-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Paper coffee cups and sugar cubes in cafeteria.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Paper_coffee_cups_and_sugar_cubes_in_cafeteria.jpg",
+    "author": "Santeri Viinamäki",
+    "license": "CC BY-SA 4.0",
+    "desc": "Disposable paper coffee cup",
+    "expectedMaterials": [
+      "cardboard_paper"
+    ],
+    "expectedCategory": "general_waste",
+    "contaminated": true,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  },
+  {
+    "id": "contam-04",
+    "filePath": "eval/dataset/images/contam-04.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:How To Reduce Your Food Waste (3678815785).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:How_To_Reduce_Your_Food_Waste_(3678815785).jpg",
+    "author": "USEPA Environmental-Protection-Agency",
+    "license": "Public domain",
+    "desc": "Organic food scraps in compost bin",
+    "expectedMaterials": [
+      "organic_food"
+    ],
+    "expectedCategory": "organic_compost",
+    "contaminated": false,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "multi-02",
+    "filePath": "eval/dataset/images/multi-02.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Garbage pile - Tas d'ordures (3267244420).jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Garbage_pile_-_Tas_d%27ordures_(3267244420).jpg",
+    "author": "SuSanA Secretariat",
+    "license": "CC BY 2.0",
+    "desc": "Mixed waste pile",
+    "expectedMaterials": [
+      "pet_plastic"
+    ],
+    "expectedCategory": "general_waste",
+    "contaminated": true,
+    "multiObject": true,
+    "expectedMinObjects": 2
+  },
+  {
+    "id": "ambig-01",
+    "filePath": "eval/dataset/images/ambig-01.jpg",
+    "mime": "image/jpeg",
+    "source": "Wikimedia Commons: File:Opened bag of Ruffles All Dressed potato chips.jpg",
+    "pageUrl": "https://commons.wikimedia.org/wiki/File:Opened_bag_of_Ruffles_All_Dressed_potato_chips.jpg",
+    "author": "Ser Amantio di Nicolao",
+    "license": "CC BY-SA 4.0",
+    "desc": "Multi-layer foil/plastic snack bag",
+    "expectedMaterials": [
+      "unknown"
+    ],
+    "expectedCategory": "uncertain",
+    "contaminated": false,
+    "multiObject": false,
+    "expectedMinObjects": 1
+  }
+]

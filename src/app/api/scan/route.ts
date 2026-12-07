@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getWorkspaceContext } from '@/lib/auth';
 import { analyzeWasteImageWithGemini, GeminiScanError } from '@/lib/gemini';
-import { ImageValidationError, validateScanImageBytes } from '@/lib/image-validation';
+import { ImageValidationError, MAX_SCAN_IMAGE_BYTES, validateScanImageBytes } from '@/lib/image-validation';
 import { scanRateLimiter } from '@/lib/rate-limit';
 import { evaluateWasteRules } from '@/lib/rules-engine';
 import { fetchRulesForOrganization } from '@/lib/scan-persistence';
@@ -45,6 +45,9 @@ export async function POST(req: Request) {
   const fileEntry = formData.get('file');
   if (!(fileEntry instanceof File)) {
     return NextResponse.json({ error: 'Please select an image file to scan.' }, { status: 400 });
+  }
+  if (fileEntry.size > MAX_SCAN_IMAGE_BYTES) {
+    return NextResponse.json({ error: 'Image file exceeds the 5 MB limit.' }, { status: 413 });
   }
 
   let validatedImage: ReturnType<typeof validateScanImageBytes>;

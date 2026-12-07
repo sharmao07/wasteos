@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { getWorkspaceContext } from '@/lib/auth';
-import { ImageValidationError, mimeToExtension, validateScanImageBytes } from '@/lib/image-validation';
+import { ImageValidationError, MAX_SCAN_IMAGE_BYTES, mimeToExtension, validateScanImageBytes } from '@/lib/image-validation';
 import { persistScannedItem } from '@/lib/scan-persistence';
 import { ClientDetectedItemSchema, validateAndClampBox } from '@/lib/scan-schema';
 import { createServerSupabase } from '@/lib/supabase/server';
@@ -77,6 +77,9 @@ export async function POST(req: Request) {
   let imagePath: string | null = null;
   const fileEntry = formData.get('file');
   if (fileEntry instanceof File && fileEntry.size > 0) {
+    if (fileEntry.size > MAX_SCAN_IMAGE_BYTES) {
+      return NextResponse.json({ error: 'Image file exceeds the 5 MB limit.' }, { status: 413 });
+    }
     try {
       const bytes = new Uint8Array(await fileEntry.arrayBuffer());
       const validated = validateScanImageBytes(bytes, fileEntry.type);
