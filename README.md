@@ -1,12 +1,24 @@
 # WasteOS
 
-**Software-only AI waste intelligence, circular recovery, and facility waste operations platform.**
+**WasteOS is an AI powered waste intelligence and circular recovery platform that helps campuses, facilities, and organizations understand their waste and turn discarded materials into valuable resources.**
 
-WasteOS connects material identification, deterministic local disposal rules, circular reuse/repair/e-waste recovery (`ReLoop`), and building-level operations on one shared item lifecycle ledger:
+Instead of treating waste management as simply collecting and disposing of trash, WasteOS connects the entire process—from identifying materials to finding ways to recover them and measuring what actually gets recovered.
 
-`scanned -> listed -> claimed -> collected -> recovered`
+The platform brings together three connected systems:
 
-Only an append-only verified recovery event (`status_events.to_status = 'recovered'`) counts toward verified recovery metrics.
+- **AI Waste Intelligence:** Uses image recognition to identify waste materials, detect multiple objects, and provide disposal guidance based on the facility's local waste management rules.
+- **ReLoop Recovery:** Gives reusable, repairable, donatable, resellable, and recyclable items another purpose by connecting them with recovery partners and tracking their journey.
+- **Waste Operations:** Provides facility teams with a centralized view of waste activity, material breakdowns, contamination, collections, and verified recovery metrics.
+
+All three systems are connected through a shared item lifecycle:
+
+`scanned → listed → claimed → collected → recovered`
+
+WasteOS goes beyond identifying what can be recycled. It helps track what happens next. An item is not considered recovered simply because AI recommends recycling it or someone lists it for collection. Recovery is counted only after the process is completed and supported by recorded weight and evidence.
+
+Built for organizations that want more visibility and accountability in waste management, WasteOS combines AI-assisted identification, rule-based disposal decisions, circular recovery workflows, and operational analytics in one platform.
+
+**The goal: make waste easier to understand, recovery easier to coordinate, and environmental impact measurable.**
 
 ---
 
