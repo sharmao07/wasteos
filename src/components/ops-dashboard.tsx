@@ -331,7 +331,12 @@ export function OpsDashboard({
             <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button render={<a href={exportHref} download />} variant="acid" size="sm" className="h-9">
+          <Button
+            render={<a href={exportHref} download rel="noopener noreferrer" aria-label="Export operations CSV report" />}
+            variant="acid"
+            size="sm"
+            className="h-9"
+          >
             <Download className="size-4" />
             Export CSV
           </Button>
