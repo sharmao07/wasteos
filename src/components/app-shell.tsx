@@ -147,7 +147,7 @@ export function AppShell({
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="fixed inset-0 bg-black/30" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/30" aria-hidden="true" onClick={() => setMobileOpen(false)} />
           <aside className="relative z-10 w-64 border-r bg-sidebar">
             <div className="flex justify-end p-2">
               <Button variant="ghost" size="icon-sm" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
