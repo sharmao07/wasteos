@@ -560,33 +560,37 @@ export function DemoWorkspace() {
                   <CardDescription>Fictional Willowbrook campus streams</CardDescription>
                 </CardHeader>
                 <CardContent className="h-60 w-full min-w-0">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={200}>
-                    <BarChart data={opsAnalytics.byMaterial} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
-                      <XAxis
-                        dataKey="materialKey"
-                        interval={0}
-                        tickFormatter={(val) => String(val).replace(/_/g, ' ').slice(0, 12)}
-                        tick={{ fontSize: 10, fill: '#505d54' }}
-                        tickLine={false}
-                      />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#505d54' }} tickLine={false} axisLine={false} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#121b15',
-                          borderColor: '#25352b',
-                          borderRadius: '4px',
-                          color: '#f4f2ec',
-                          fontSize: '12px',
-                        }}
-                      />
-                      <Bar dataKey="count" name="Items" radius={[2, 2, 0, 0]}>
-                        {opsAnalytics.byMaterial.map((m) => (
-                          <Cell key={m.materialKey} fill={MATERIAL_COLORS[m.materialKey] ?? '#0f3d24'} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                  {opsAnalytics.byMaterial.length > 0 ? (
+                    <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={200}>
+                      <BarChart data={opsAnalytics.byMaterial} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#d7d3c7" vertical={false} />
+                        <XAxis
+                          dataKey="materialKey"
+                          interval={0}
+                          tickFormatter={(val) => String(val).replace(/_/g, ' ').slice(0, 12)}
+                          tick={{ fontSize: 10, fill: '#505d54' }}
+                          tickLine={false}
+                        />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#505d54' }} tickLine={false} axisLine={false} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#121b15',
+                            borderColor: '#25352b',
+                            borderRadius: '4px',
+                            color: '#f4f2ec',
+                            fontSize: '12px',
+                          }}
+                        />
+                        <Bar dataKey="count" name="Items" radius={[2, 2, 0, 0]}>
+                          {opsAnalytics.byMaterial.map((m) => (
+                            <Cell key={m.materialKey} fill={MATERIAL_COLORS[m.materialKey] ?? '#0f3d24'} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">No material data available.</p>
+                  )}
                 </CardContent>
               </Card>
 
