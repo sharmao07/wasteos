@@ -166,6 +166,7 @@ export function SettingsForms({
                   <FieldLabel htmlFor="settings-display-name">Display name</FieldLabel>
                   <Input
                     id="settings-display-name"
+                    autoComplete="name"
                     aria-invalid={Boolean(profileForm.formState.errors.displayName)}
                     {...profileForm.register('displayName')}
                   />
@@ -187,6 +188,7 @@ export function SettingsForms({
                   id="settings-new-password"
                   type="password"
                   autoComplete="new-password"
+                  minLength={8}
                   placeholder="Minimum 8 characters"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
