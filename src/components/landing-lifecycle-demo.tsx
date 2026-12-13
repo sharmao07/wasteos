@@ -75,7 +75,7 @@ export function LandingLifecycleDemo() {
   const current = STAGES[activeIdx];
 
   return (
-    <div className="flex flex-col border border-border bg-card">
+    <div className="flex flex-col overflow-hidden border border-border bg-card">
       {/* Top Bar */}
       <div className="flex items-center justify-between border-b border-border bg-[var(--surface-sunken)] px-4 py-2.5">
         <span className="font-mono text-xs text-muted-foreground">
@@ -147,17 +147,17 @@ export function LandingLifecycleDemo() {
             </h3>
             <span className="font-mono text-xs text-muted-foreground">{current.actor}</span>
           </div>
-          <p className="text-sm leading-relaxed text-muted-foreground">{current.summary}</p>
-          <div className="grid gap-1.5 border-t border-border pt-2.5 font-mono text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">State</span>
-              <span className="truncate text-foreground">{current.ledgerState}</span>
+          <p className="min-h-[4.5rem] text-sm leading-relaxed text-muted-foreground">{current.summary}</p>
+          <div className="grid min-w-0 gap-1.5 border-t border-border pt-2.5 font-mono text-xs">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+              <span className="shrink-0 text-muted-foreground">State</span>
+              <span className="min-w-0 break-all text-right text-foreground">{current.ledgerState}</span>
             </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-muted-foreground">Verified Impact</span>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+              <span className="shrink-0 text-muted-foreground">Verified Impact</span>
               <span
                 className={cn(
-                  'tabular-nums font-medium',
+                  'min-w-0 break-words text-right tabular-nums font-medium',
                   current.key === 'recovered' ? 'text-primary' : 'text-muted-foreground'
                 )}
               >
