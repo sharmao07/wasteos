@@ -28,6 +28,8 @@ import {
 } from 'recharts';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { BorderBeam } from '@/components/magic/border-beam';
+import { NumberTicker } from '@/components/magic/number-ticker';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -242,6 +244,7 @@ export function DemoWorkspace() {
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="flex flex-col gap-4 lg:col-span-7">
                 <div className="relative w-full overflow-hidden rounded-sm border border-[#25352b] bg-[#0f1712] text-[#f4f2ec]">
+                  <BorderBeam durationSec={10} />
                   <div className="relative w-full" data-testid="demo-overlay-container">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -528,19 +531,19 @@ export function DemoWorkspace() {
               <div className="flex flex-col gap-1 p-4">
                 <span className="font-mono text-xs text-muted-foreground">Simulated Scanned</span>
                 <span className="tabular-nums text-2xl font-semibold">
-                  {opsAnalytics.overview.itemsScanned}
+                  <NumberTicker value={opsAnalytics.overview.itemsScanned} />
                 </span>
               </div>
               <div className="flex flex-col gap-1 p-4">
                 <span className="font-mono text-xs text-muted-foreground">Contamination Rate</span>
                 <span className="tabular-nums text-2xl font-semibold">
-                  {opsAnalytics.contamination.ratePct}%
+                  <NumberTicker value={opsAnalytics.contamination.ratePct} suffix="%" />
                 </span>
               </div>
               <div className="flex flex-col gap-1 p-4">
                 <span className="font-mono text-xs text-muted-foreground">Simulated Recovered</span>
                 <span className="tabular-nums text-2xl font-semibold">
-                  {opsAnalytics.overview.verifiedRecoveredCount}
+                  <NumberTicker value={opsAnalytics.overview.verifiedRecoveredCount} />
                 </span>
               </div>
               <div className="flex flex-col gap-1 bg-[var(--acid-lime)]/15 p-4">
@@ -548,7 +551,7 @@ export function DemoWorkspace() {
                   Simulated Diverted (Not Real)
                 </span>
                 <span className="tabular-nums text-2xl font-semibold text-primary">
-                  {opsAnalytics.overview.verifiedDivertedKg.toFixed(2)} kg
+                  <NumberTicker value={opsAnalytics.overview.verifiedDivertedKg} decimals={2} suffix=" kg" />
                 </span>
               </div>
             </div>

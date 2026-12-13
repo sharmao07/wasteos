@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   Lock,
   MapPin,
-  PackageCheck,
   Plus,
   Recycle,
   Search,
@@ -19,6 +18,8 @@ import {
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { NumberTicker } from '@/components/magic/number-ticker';
+import { WasteIllustration } from '@/components/magic/waste-illustration';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -191,7 +192,7 @@ export function ReloopMarketplace({
             <div className="flex items-center gap-2">
               <Recycle className="size-4 text-primary" />
               <span className="tabular-nums text-2xl font-semibold text-foreground">
-                {orgMetrics.openListings}
+                <NumberTicker value={orgMetrics.openListings} />
               </span>
             </div>
             <span className="text-xs text-muted-foreground">
@@ -204,7 +205,7 @@ export function ReloopMarketplace({
             <div className="flex items-center gap-2">
               <Truck className="size-4 text-[#8a5a2b]" />
               <span className="tabular-nums text-2xl font-semibold text-foreground">
-                {orgMetrics.claimedListings + orgMetrics.collectedListings}
+                <NumberTicker value={orgMetrics.claimedListings + orgMetrics.collectedListings} />
               </span>
             </div>
             <span className="text-xs text-muted-foreground">
@@ -217,7 +218,7 @@ export function ReloopMarketplace({
             <div className="flex items-center gap-2">
               <CheckCircle2 className="size-4 text-primary" />
               <span className="tabular-nums text-2xl font-semibold text-foreground">
-                {orgMetrics.verifiedRecoveredCount}
+                <NumberTicker value={orgMetrics.verifiedRecoveredCount} />
               </span>
             </div>
             <span className="text-xs text-muted-foreground">
@@ -230,7 +231,7 @@ export function ReloopMarketplace({
             <div className="flex items-center gap-2">
               <ShieldCheck className="size-4 text-primary" />
               <span className="tabular-nums text-2xl font-semibold text-primary">
-                {orgMetrics.verifiedDivertedKg.toFixed(2)} kg
+                <NumberTicker value={orgMetrics.verifiedDivertedKg} decimals={2} suffix=" kg" />
               </span>
             </div>
             <div className="flex flex-wrap gap-1 text-[10px] text-muted-foreground">
@@ -336,8 +337,8 @@ export function ReloopMarketplace({
 
           <CardContent>
             {filteredListings.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center">
-                <PackageCheck className="size-8 text-muted-foreground" />
+              <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-8 text-center">
+                <WasteIllustration className="h-24 w-32" />
                 <p className="text-sm font-medium text-foreground">No recovery listings match these filters</p>
                 <p className="max-w-md text-xs text-muted-foreground">
                   Scan an eligible item on /scan first, then publish it to ReLoop so recovery partners can claim and verify it.

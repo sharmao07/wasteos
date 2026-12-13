@@ -12,6 +12,8 @@ import {
 import { WorkspaceLayout } from '@/components/workspace-layout';
 import { WorkspaceSkeleton } from '@/components/workspace-skeleton';
 import { VerifiedBanner } from '@/components/verified-banner';
+import { NumberTicker } from '@/components/magic/number-ticker';
+import { WasteIllustration } from '@/components/magic/waste-illustration';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -113,7 +115,7 @@ async function DashboardContent() {
           <span className="font-mono text-xs text-muted-foreground">Verified Diverted</span>
           <div className="flex items-baseline gap-2">
             <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
-              {overview ? overview.verifiedDivertedKg.toFixed(2) : '—'}
+              {overview ? <NumberTicker value={overview.verifiedDivertedKg} decimals={2} /> : '—'}
             </span>
             <span className="font-mono text-xs text-muted-foreground">kg</span>
           </div>
@@ -127,7 +129,7 @@ async function DashboardContent() {
         <div className="flex flex-col justify-between gap-3 p-5">
           <span className="font-mono text-xs text-muted-foreground">Items Scanned</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
-            {overview ? overview.itemsScanned : '—'}
+            {overview ? <NumberTicker value={overview.itemsScanned} /> : '—'}
           </span>
           <span className="text-xs text-muted-foreground">
             {overview ? `${overview.reloopRouted} routed to ReLoop` : 'Production items only'}
@@ -137,7 +139,7 @@ async function DashboardContent() {
         <div className="flex flex-col justify-between gap-3 p-5">
           <span className="font-mono text-xs text-muted-foreground">Contamination Rate</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
-            {contamination ? `${contamination.ratePct}%` : '—'}
+            {contamination ? <NumberTicker value={contamination.ratePct} suffix="%" /> : '—'}
           </span>
           <span className="text-xs text-muted-foreground">
             {contamination
@@ -149,7 +151,7 @@ async function DashboardContent() {
         <div className="flex flex-col justify-between gap-3 p-5">
           <span className="font-mono text-xs text-muted-foreground">Open ReLoop Listings</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
-            {collections ? collections.openListings : '—'}
+            {collections ? <NumberTicker value={collections.openListings} /> : '—'}
           </span>
           <span className="text-xs text-muted-foreground">
             {collections
@@ -173,6 +175,7 @@ async function DashboardContent() {
 
           {recentItems.length === 0 ? (
             <div className="flex flex-col items-start gap-3 p-6 text-sm text-muted-foreground">
+              <WasteIllustration className="h-20 w-28" />
               <p>
                 {ctx.authenticated
                   ? 'No scanned items recorded yet for this organization.'

@@ -85,8 +85,11 @@ export function AppShell({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between gap-6 p-4">
       <div className="flex flex-col gap-6">
-        <Link href="/" className="flex items-center gap-2.5 px-2 font-semibold tracking-tight text-foreground">
-          <span className="grid size-8 place-items-center rounded-sm bg-primary text-[var(--acid-lime)]">
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5 rounded-sm px-2 py-1 font-semibold tracking-tight text-foreground transition-colors hover:bg-card/80"
+        >
+          <span className="grid size-8 place-items-center rounded-sm bg-primary text-[var(--acid-lime)] shadow-xs transition-transform duration-150 group-hover:scale-105">
             <Recycle className="size-4" />
           </span>
           <div className="flex flex-col">

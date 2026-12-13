@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { NumberTicker } from '@/components/magic/number-ticker';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -375,7 +376,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 p-4">
             <span className="font-mono text-xs text-muted-foreground">Items Scanned</span>
             <span className="tabular-nums text-2xl font-semibold text-foreground">
-              {analytics.overview.itemsScanned}
+              <NumberTicker value={analytics.overview.itemsScanned} />
             </span>
             <span className="text-[11px] text-muted-foreground">Production records</span>
           </div>
@@ -383,7 +384,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 p-4">
             <span className="font-mono text-xs text-muted-foreground">ReLoop Routed</span>
             <span className="tabular-nums text-2xl font-semibold text-foreground">
-              {analytics.overview.reloopRouted}
+              <NumberTicker value={analytics.overview.reloopRouted} />
             </span>
             <span className="text-[11px] text-muted-foreground">Active &amp; completed</span>
           </div>
@@ -391,7 +392,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 p-4">
             <span className="font-mono text-xs text-muted-foreground">Pending Handover</span>
             <span className="tabular-nums text-2xl font-semibold text-foreground">
-              {analytics.overview.pendingCount}
+              <NumberTicker value={analytics.overview.pendingCount} />
             </span>
             <span className="text-[11px] text-muted-foreground">Listed or claimed</span>
           </div>
@@ -399,7 +400,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 p-4">
             <span className="font-mono text-xs text-muted-foreground">Collected</span>
             <span className="tabular-nums text-2xl font-semibold text-foreground">
-              {analytics.overview.collectedCount}
+              <NumberTicker value={analytics.overview.collectedCount} />
             </span>
             <span className="text-[11px] text-muted-foreground">Awaiting weight</span>
           </div>
@@ -407,7 +408,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 p-4">
             <span className="font-mono text-xs text-muted-foreground">Verified Recovered</span>
             <span className="tabular-nums text-2xl font-semibold text-foreground">
-              {analytics.overview.verifiedRecoveredCount}
+              <NumberTicker value={analytics.overview.verifiedRecoveredCount} />
             </span>
             <span className="text-[11px] text-muted-foreground">Evidence verified</span>
           </div>
@@ -415,7 +416,7 @@ export function OpsDashboard({
           <div className="flex flex-col justify-between gap-2 bg-[var(--acid-lime)]/15 p-4">
             <span className="font-mono text-xs text-[var(--acid-lime-ink)]">Verified Diverted</span>
             <span className="tabular-nums text-2xl font-semibold text-primary">
-              {formatKg(analytics.overview.verifiedDivertedKg)}
+              <NumberTicker value={analytics.overview.verifiedDivertedKg} decimals={2} suffix=" kg" />
             </span>
             <span className="text-[11px] text-muted-foreground">Recorded kg only</span>
           </div>

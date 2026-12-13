@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { BorderBeam } from '@/components/magic/border-beam';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -579,6 +580,7 @@ export function ScanWorkspace({
 
               {/* Image Preview + Normalized Bounding-Box Overlay */}
               <div className="relative w-full overflow-hidden rounded-sm border border-[#25352b] bg-[#0f1712] text-[#f4f2ec]">
+                {(previewUrl || scanning) && <BorderBeam durationSec={scanning ? 4 : 11} />}
                 {previewUrl ? (
                   <div className="relative w-full" data-testid="scan-overlay-container">
                     {/* Preserve exact aspect ratio so percentage bounding boxes stay aligned */}
