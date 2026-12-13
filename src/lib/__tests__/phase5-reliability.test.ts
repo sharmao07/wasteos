@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { getIntegrationStatus } from '@/lib/env';
 import { ImageValidationError, MAX_SCAN_IMAGE_BYTES, validateScanImageBytes } from '@/lib/image-validation';
 import { isValidTransition } from '@/lib/lifecycle';
 import { mapRpcErrorStatus } from '@/lib/reloop-service';
@@ -98,5 +99,18 @@ describe('Phase 5 Reliability & Security Regression Suite', () => {
       expect(fs.existsSync(abs)).toBe(true);
       expect(fs.statSync(abs).size).toBeGreaterThan(1000);
     }
+  });
+
+  it('never leaks raw API keys or service-role tokens in getIntegrationStatus', () => {
+    const serialized = JSON.stringify(
+      getIntegrationStatus({
+        NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: 'anon-public-key-123456',
+        SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_do_not_leak_123456',
+        GEMINI_API_KEY: 'AIzaSyDoNotLeakThisKey123456',
+      })
+    );
+    expect(serialized).not.toContain('sb_secret_do_not_leak_123456');
+    expect(serialized).not.toContain('AIzaSyDoNotLeakThisKey123456');
   });
 });
