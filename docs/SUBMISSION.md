@@ -10,7 +10,7 @@ Recycling and reuse fail at the point of disposal because people do not know wha
 
 ## Solution
 **WasteOS** is a software-only waste intelligence, circular recovery, and facility operations platform:
-1. **AI Vision + Deterministic Rules Separation (`/scan`):** Gemini Vision (`gemini-3.5-flash`) identifies visible objects, materials, contamination flags, and normalized `[ymin, xmin, ymax, xmax]` bounding boxes. A deterministic TypeScript rules engine (`evaluateWasteRules`) then applies the user's organization-specific `waste_rules`—AI never invents facility policy.
+1. **AI Vision + Deterministic Rules Separation (`/scan` & `/demo`):** Gemini Vision (`gemini-3.5-flash-lite`) identifies visible objects, materials, contamination flags, and normalized `[ymin, xmin, ymax, xmax]` bounding boxes. A deterministic TypeScript rules engine (`evaluateWasteRules`) then applies the user's organization-specific `waste_rules`—AI never invents facility policy. Public visitors can explore the full experience without signing up on `/demo`.
 2. **ReLoop Recovery Marketplace (`/reloop`):** Recoverable items move through an enforced state machine (`scanned -> listed -> claimed -> collected -> recovered`) backed by atomic PostgreSQL `SECURITY DEFINER` RPCs. Only verified recovery events with uploaded evidence (photo/PDF) and positive verified kilograms count toward environmental impact.
 3. **Waste Operations Console (`/ops`):** Facility managers monitor material/category breakdowns, contamination rates, collection pipelines, location performance, UTC date-filtered CSV audit exports, and role-based administration—with demo/test records (`is_test_record = true`) strictly excluded from real impact metrics.
 

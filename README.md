@@ -79,7 +79,7 @@ Optional variables:
 
 ### 3. Apply database migrations and seed data
 
-Run against your Supabase Postgres instance in chronological order (`202612070001` through `202612070007`), then execute [`supabase/seed.sql`](./supabase/seed.sql) once on fresh tables.
+Run against your Supabase Postgres instance in chronological order (`202612070001` through `202612070008`), then execute [`supabase/seed.sql`](./supabase/seed.sql) once on fresh tables.
 
 ### 4. Image Upload & Scanner Rules
 
@@ -112,7 +112,7 @@ npm run test:e2e
 ```mermaid
 flowchart LR
   U["User / Partner / Admin<br/>(Next.js 16 App Router)"] -->|"Cookie Session (@supabase/ssr)"| MW["proxy.ts & Route Handlers"]
-  MW -->|"/api/scan"| GM["Gemini Vision<br/>(gemini-3.5-flash)"]
+  MW -->|"/api/scan"| GM["Gemini Vision<br/>(gemini-3.5-flash-lite)"]
   GM -->|"Normalized JSON + Boxes"| RE["Deterministic Rules Engine<br/>(evaluateWasteRules)"]
   RE -->|"Org Rules"| DB["Supabase PostgreSQL (RLS)"]
   MW -->|"/api/reloop/*"| RPC["Atomic Lifecycle RPCs<br/>(scanned→listed→claimed→collected→recovered)"]
@@ -131,9 +131,9 @@ flowchart LR
   node scripts/eval-benchmark.ts          # Live Gemini inference -> eval/results/benchmark-results.{json,csv}
   node scripts/eval-benchmark.ts --dry-run # Verify dataset & deterministic rules harness offline
   ```
-- **Observed Live Evaluation (2026-12-07):**
-  - Probed available models via `@google/genai` `models.list()`: `gemini-4-hydrogen` hit `429` free-tier quota and `gemini-2.5-flash` returned `404` for new users. `gemini-3.5-flash` succeeded on live structured JSON detection (`sample-campus-multi.jpg`, `8973 ms`, accurately detecting `pla_bioplastic` with `[167, 160, 693, 357]` at `0.95` confidence) and was promoted to `DEFAULT_GEMINI_MODEL`.
-  - In the 30-image `gemini-3.5-flash` benchmark, `paper-02` completed with `100%` material and facility-rule agreement (`18458 ms`), earlier responses exposed numeric `id` strictness (fixed via `z.coerce.string()` in `src/lib/scan-schema.ts`), and the subsequent 30-image rerun hit free-tier `429_RATE_LIMIT` (`status: "blocked_live_api"` in [`eval/results/benchmark-results.json`](./eval/results/benchmark-results.json)). No synthetic 30-image aggregate accuracy numbers are claimed.
+- **Observed Live Evaluation (`gemini-3.5-flash-lite`, 2026-12-07):**
+  - Across the 30-image dataset ([`eval/results/REPORT.md`](./eval/results/REPORT.md)), **22 / 30** images completed live inference and **8 / 30** failed (`5` upstream `503_UNAVAILABLE`, `3` `INVALID_JSON` / schema errors).
+  - **Metrics (22 completed images):** `77.3%` material classification accuracy, `86.4%` facility-rule agreement, `75.0%` multi-object detection rate, `97.9%` valid bounding-box rate, `0.0%` manual-review rate; latency `2,378 ms` min / `6,170 ms` median / `8,510 ms` mean / `18,323 ms` max. Full raw outputs are saved in [`eval/results/benchmark-results.json`](./eval/results/benchmark-results.json) and [`eval/results/benchmark-results.csv`](./eval/results/benchmark-results.csv).
 
 ### Security Decisions & Limitations
 - **Organization Isolation & RLS:** Every table and storage bucket enforces organization-scoped PostgreSQL RLS. Normal application sessions use only the anon/publishable key; `SUPABASE_SERVICE_ROLE_KEY` is never used in browser code or standard user routes.
