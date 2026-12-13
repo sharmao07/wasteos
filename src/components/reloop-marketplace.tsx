@@ -357,8 +357,23 @@ export function ReloopMarketplace({
                     isPartnerOrAdmin &&
                     (isOwnOrg || listing.isCrossOrgOpen);
 
+                  const stages = ['listed', 'claimed', 'collected', 'recovered'] as const;
+                  const stageIdx = Math.max(0, stages.indexOf(listing.status as (typeof stages)[number]));
+                  const topAccent =
+                    listing.status === 'recovered'
+                      ? 'border-t-4 border-t-[var(--acid-lime)]'
+                      : listing.status === 'collected'
+                        ? 'border-t-4 border-t-[#2c5e73]'
+                        : listing.status === 'claimed'
+                          ? 'border-t-4 border-t-[#b45309]'
+                          : 'border-t-4 border-t-primary';
+
                   return (
-                    <Card key={listing.id} data-testid={`listing-card-${listing.id}`} className="flex flex-col justify-between">
+                    <Card
+                      key={listing.id}
+                      data-testid={`listing-card-${listing.id}`}
+                      className={`flex flex-col justify-between ${topAccent}`}
+                    >
                       <CardHeader className="pb-3">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -382,7 +397,27 @@ export function ReloopMarketplace({
                         </CardDescription>
                       </CardHeader>
 
-                      <CardContent className="flex flex-col gap-2 text-xs text-muted-foreground">
+                      <CardContent className="flex flex-col gap-3 text-xs text-muted-foreground">
+                        {/* 4-Step Lifecycle Progress Stepper */}
+                        <div className="grid grid-cols-4 gap-1" aria-label={`Lifecycle stage: ${listing.status}`}>
+                          {stages.map((st, idx) => (
+                            <div key={st} className="flex flex-col gap-1">
+                              <div
+                                className={`h-1.5 rounded-full ${
+                                  idx <= stageIdx ? 'bg-primary' : 'bg-muted'
+                                }`}
+                              />
+                              <span
+                                className={`font-mono text-[9px] uppercase ${
+                                  idx === stageIdx ? 'font-semibold text-foreground' : 'text-muted-foreground/80'
+                                }`}
+                              >
+                                {st}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
                         {listing.description && (
                           <p className="line-clamp-2 text-foreground">{listing.description}</p>
                         )}

@@ -83,55 +83,70 @@ export function AppShell({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between gap-6 p-4">
+    <div className="flex h-full flex-col justify-between gap-6 bg-[#0f2419] p-4 text-[#f4f2ec]">
       <div className="flex flex-col gap-6">
         <Link
           href="/"
-          className="group flex items-center gap-2.5 rounded-sm px-2 py-1 font-semibold tracking-tight text-foreground transition-colors hover:bg-card/80"
+          className="group flex items-center gap-2.5 rounded-md px-2 py-1.5 font-semibold tracking-tight text-[#f4f2ec] transition-colors hover:bg-white/[0.06]"
         >
-          <span className="grid size-8 place-items-center rounded-sm bg-primary text-[var(--acid-lime)] shadow-xs transition-transform duration-150 group-hover:scale-105">
+          <span className="grid size-8 place-items-center rounded-md bg-[var(--acid-lime)] text-[#11240a] shadow-xs transition-transform duration-150 group-hover:scale-105">
             <Recycle className="size-4" />
           </span>
           <div className="flex flex-col">
             <span className="text-sm leading-none">WasteOS</span>
-            <span className="font-mono text-[10px] font-normal text-muted-foreground">Circular Ledger</span>
+            <span className="mt-0.5 font-mono text-[10px] font-normal text-[#9ab0a2]">
+              Circular Ledger
+            </span>
           </div>
         </Link>
 
-        <nav className="flex flex-col gap-1" aria-label="Workspace navigation">
-          {WORKSPACE_NAV.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  'flex items-center justify-between rounded-sm border-l-2 px-3 py-2 text-sm transition-colors duration-150',
-                  active
-                    ? 'border-[var(--acid-lime)] bg-primary font-medium text-primary-foreground'
-                    : 'border-transparent text-muted-foreground hover:bg-card/80 hover:text-foreground'
-                )}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="size-4" />
-                  <span>{item.label}</span>
-                </span>
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="flex flex-col gap-1.5">
+          <span className="px-2.5 font-mono text-[10px] uppercase tracking-widest text-[#7d9586]">
+            Workspace
+          </span>
+          <nav className="flex flex-col gap-1" aria-label="Workspace navigation">
+            {WORKSPACE_NAV.map((item) => {
+              const Icon = item.icon;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'flex items-center justify-between rounded-md border-l-2 px-3 py-2 text-sm transition-colors duration-150',
+                    active
+                      ? 'border-[var(--acid-lime)] bg-white/[0.1] font-medium text-[#f4f2ec] shadow-2xs'
+                      : 'border-transparent text-[#b8c8be] hover:bg-white/[0.05] hover:text-[#f4f2ec]'
+                  )}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className={cn('size-4', active ? 'text-[var(--acid-lime)]' : 'text-[#8ea697]')} />
+                    <span>{item.label}</span>
+                  </span>
+                  {active && <span className="size-1.5 rounded-full bg-[var(--acid-lime)]" />}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border bg-card p-3 text-xs">
+      <div className="flex flex-col gap-2 rounded-md border border-white/10 bg-white/[0.04] p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-foreground">Supabase Auth</span>
-          <Badge variant={configured ? 'secondary' : 'outline'}>
+          <span className="font-medium text-[#f4f2ec]">Supabase Auth</span>
+          <Badge
+            variant="outline"
+            className={
+              configured
+                ? 'border-[var(--acid-lime)]/40 bg-[var(--acid-lime)]/15 text-[var(--acid-lime)]'
+                : 'border-white/20 text-[#b8c8be]'
+            }
+          >
             {configured ? 'Ready' : 'Setup needed'}
           </Badge>
         </div>
-        <p className="text-muted-foreground leading-relaxed">
+        <p className="leading-relaxed text-[#9eb3a6]">
           {authenticated
             ? 'Session verified via server-side auth and RLS.'
             : 'Sign in on /login to load organization records.'}
@@ -143,21 +158,27 @@ export function AppShell({
   return (
     <div className="flex min-h-screen bg-background">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r bg-sidebar md:block">
+      <aside className="hidden w-64 shrink-0 border-r border-[#1f392a] bg-[#0f2419] md:block">
         {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="fixed inset-0 bg-black/30" aria-hidden="true" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 w-64 border-r bg-sidebar">
+          <div className="fixed inset-0 bg-black/45 backdrop-blur-xs" aria-hidden="true" onClick={() => setMobileOpen(false)} />
+          <aside className="relative z-10 flex w-64 flex-col border-r border-[#1f392a] bg-[#0f2419]">
             <div className="flex justify-end p-2">
-              <Button variant="ghost" size="icon-sm" onClick={() => setMobileOpen(false)} aria-label="Close navigation">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="text-[#f4f2ec] hover:bg-white/10"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation"
+              >
                 <X />
               </Button>
             </div>
-            {sidebarContent}
+            <div className="flex-1 overflow-y-auto">{sidebarContent}</div>
           </aside>
         </div>
       )}
@@ -165,7 +186,7 @@ export function AppShell({
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Workspace Bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b bg-card px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border/80 bg-card/90 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3 min-w-0">
             <Button
               variant="ghost"

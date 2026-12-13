@@ -243,9 +243,20 @@ export function DemoWorkspace() {
           <TabsContent value="scanner" className="mt-5 flex flex-col gap-6">
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="flex flex-col gap-4 lg:col-span-7">
-                <div className="relative w-full overflow-hidden rounded-sm border border-[#25352b] bg-[#0f1712] text-[#f4f2ec]">
+                <div className="bg-obsidian-studio relative w-full overflow-hidden rounded-md border border-[#25352b] text-[#f4f2ec] shadow-md">
                   <BorderBeam durationSec={10} />
+                  <div className="flex items-center justify-between border-b border-[#25352b]/90 bg-[#0b130e]/90 px-3 py-1.5 font-mono text-[10px] tracking-wider text-[#9db3a5]">
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-1.5 rounded-full bg-[var(--acid-lime)]" />
+                      DEMO VISION STUDIO · [0..1000] NORMALIZED
+                    </span>
+                    <span>{decisions.length} OBJECT(S) LOCKED</span>
+                  </div>
                   <div className="relative w-full" data-testid="demo-overlay-container">
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 z-20 size-3.5 border-t-2 border-l-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 z-20 size-3.5 border-t-2 border-r-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 z-20 size-3.5 border-b-2 border-l-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute right-2 bottom-2 z-20 size-3.5 border-r-2 border-b-2 border-[var(--acid-lime)]/80" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={activeSample.imageUrl}

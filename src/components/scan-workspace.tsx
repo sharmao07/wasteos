@@ -579,10 +579,34 @@ export function ScanWorkspace({
               </div>
 
               {/* Image Preview + Normalized Bounding-Box Overlay */}
-              <div className="relative w-full overflow-hidden rounded-sm border border-[#25352b] bg-[#0f1712] text-[#f4f2ec]">
+              <div className="bg-obsidian-studio relative w-full overflow-hidden rounded-md border border-[#25352b] text-[#f4f2ec] shadow-md">
                 {(previewUrl || scanning) && <BorderBeam durationSec={scanning ? 4 : 11} />}
+                {/* Optical HUD Top Telemetry Bar */}
+                <div className="flex items-center justify-between border-b border-[#25352b]/90 bg-[#0b130e]/90 px-3 py-1.5 font-mono text-[10px] tracking-wider text-[#9db3a5]">
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={cn(
+                        'size-1.5 rounded-full',
+                        scanning ? 'animate-pulse bg-[var(--acid-lime)]' : 'bg-[#2e6f40]'
+                      )}
+                    />
+                    VISION STUDIO · [0..1000] NORMALIZED
+                  </span>
+                  <span>{decisions.length > 0 ? `${decisions.length} OBJECT(S) LOCKED` : 'OPTICAL READY'}</span>
+                </div>
                 {previewUrl ? (
                   <div className="relative w-full" data-testid="scan-overlay-container">
+                    {/* Corner HUD Reticle Brackets */}
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 z-20 size-3.5 border-t-2 border-l-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 z-20 size-3.5 border-t-2 border-r-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 z-20 size-3.5 border-b-2 border-l-2 border-[var(--acid-lime)]/80" />
+                    <span aria-hidden="true" className="pointer-events-none absolute right-2 bottom-2 z-20 size-3.5 border-r-2 border-b-2 border-[var(--acid-lime)]/80" />
+                    {scanning && (
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 z-30 h-0.5 bg-[var(--acid-lime)] shadow-[0_0_14px_2px_rgba(183,243,76,0.75)] animate-[scan-sweep_2.2s_ease-in-out_infinite] motion-reduce:hidden"
+                      />
+                    )}
                     {/* Preserve exact aspect ratio so percentage bounding boxes stay aligned */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img

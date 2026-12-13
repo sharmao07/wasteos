@@ -423,6 +423,53 @@ export function OpsDashboard({
         </div>
       )}
 
+      {/* Diversion Funnel Visual Strip */}
+      {analytics && analytics.overview.itemsScanned > 0 && (
+        <div className="rounded-md border border-border bg-card p-4 shadow-xs">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              Circularity Conversion Funnel
+            </span>
+            <span className="font-mono text-xs text-primary tabular-nums">
+              {Math.round(
+                (analytics.overview.verifiedRecoveredCount / analytics.overview.itemsScanned) * 100
+              )}
+              % end-to-end verified
+            </span>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-4">
+            {[
+              { label: 'Scanned', value: analytics.overview.itemsScanned, color: 'bg-[#2c5e73]' },
+              { label: 'ReLoop Routed', value: analytics.overview.reloopRouted, color: 'bg-[#8a5a2b]' },
+              { label: 'Collected', value: analytics.overview.collectedCount, color: 'bg-primary' },
+              {
+                label: 'Verified Recovered',
+                value: analytics.overview.verifiedRecoveredCount,
+                color: 'bg-[var(--acid-lime)]',
+              },
+            ].map((stage) => {
+              const pct = Math.min(
+                100,
+                Math.round((stage.value / Math.max(1, analytics.overview.itemsScanned)) * 100)
+              );
+              return (
+                <div key={stage.label} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{stage.label}</span>
+                    <span className="font-mono font-medium text-foreground tabular-nums">
+                      {stage.value} ({pct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full rounded-full ${stage.color}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Detailed Tabs */}
       <Tabs defaultValue="analytics" className="w-full">
         <TabsList className="flex h-auto flex-wrap justify-start gap-1">

@@ -110,11 +110,11 @@ async function DashboardContent() {
       )}
 
       {/* Primary KPI Ledger Strip */}
-      <section className="grid divide-y divide-border border border-border bg-card sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-        <div className="flex flex-col justify-between gap-3 p-5">
+      <section className="grid divide-y divide-border overflow-hidden rounded-md border border-border bg-card shadow-sm sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
+        <div className="flex flex-col justify-between gap-3 border-t-3 border-t-[var(--acid-lime)] bg-[var(--acid-lime)]/10 p-5">
           <span className="font-mono text-xs text-muted-foreground">Verified Diverted</span>
           <div className="flex items-baseline gap-2">
-            <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
+            <span className="tabular-nums text-3xl font-semibold tracking-tight text-primary">
               {overview ? <NumberTicker value={overview.verifiedDivertedKg} decimals={2} /> : '—'}
             </span>
             <span className="font-mono text-xs text-muted-foreground">kg</span>
@@ -126,7 +126,7 @@ async function DashboardContent() {
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 p-5">
+        <div className="flex flex-col justify-between gap-3 border-t-3 border-t-[#2c5e73] p-5">
           <span className="font-mono text-xs text-muted-foreground">Items Scanned</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
             {overview ? <NumberTicker value={overview.itemsScanned} /> : '—'}
@@ -136,7 +136,7 @@ async function DashboardContent() {
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 p-5">
+        <div className="flex flex-col justify-between gap-3 border-t-3 border-t-[#b45309] p-5">
           <span className="font-mono text-xs text-muted-foreground">Contamination Rate</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
             {contamination ? <NumberTicker value={contamination.ratePct} suffix="%" /> : '—'}
@@ -148,7 +148,7 @@ async function DashboardContent() {
           </span>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 p-5">
+        <div className="flex flex-col justify-between gap-3 border-t-3 border-t-primary p-5">
           <span className="font-mono text-xs text-muted-foreground">Open ReLoop Listings</span>
           <span className="tabular-nums text-3xl font-semibold tracking-tight text-foreground">
             {collections ? <NumberTicker value={collections.openListings} /> : '—'}

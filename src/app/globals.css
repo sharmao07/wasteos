@@ -80,7 +80,7 @@
   --mat-glass: #0f766e;
   --mat-metal: #475569;
   --mat-hazard: #991b1b;
-  --radius: 0.25rem;
+  --radius: 0.375rem;
 }
 
 @layer base {
@@ -118,12 +118,47 @@
   font-variant-numeric: tabular-nums;
 }
 
+.bg-obsidian-studio {
+  background-color: #0c1610;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(183, 243, 76, 0.1), transparent 45%),
+    linear-gradient(to right, rgba(244, 242, 236, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.04) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
 @keyframes border-beam-spin {
   0% {
     offset-distance: 0%;
   }
   100% {
     offset-distance: 100%;
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes scan-sweep {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
   }
 }
 
