@@ -513,6 +513,7 @@ export function ScanWorkspace({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   className="hidden"
+                  aria-label="Upload waste photo"
                   data-testid="scan-file-input"
                   onChange={(e) => handleLocalFileSelected(e.target.files?.[0])}
                 />
@@ -522,6 +523,7 @@ export function ScanWorkspace({
                   accept="image/jpeg,image/png,image/webp"
                   capture="environment"
                   className="hidden"
+                  aria-label="Capture waste photo with camera"
                   data-testid="scan-camera-input"
                   onChange={(e) => handleLocalFileSelected(e.target.files?.[0])}
                 />

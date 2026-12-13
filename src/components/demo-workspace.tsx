@@ -360,11 +360,9 @@ export function DemoWorkspace() {
                           </div>
 
                           <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-muted-foreground">
-                            <span>material: {decision.detected.materialKey}</span>
+                            <span>AI: {decision.detected.materialKey} ({Math.round(decision.detected.confidence * 100)}%)</span>
                             <span>·</span>
-                            <span>category: {decision.finalCategory}</span>
-                            <span>·</span>
-                            <span>conf: {Math.round(decision.detected.confidence * 100)}%</span>
+                            <span>Rule: {decision.finalCategory}</span>
                           </div>
 
                           <p className="text-xs leading-relaxed text-muted-foreground">
